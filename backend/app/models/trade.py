@@ -1,7 +1,9 @@
 """Domain model representing an executed trade between two matched orders."""
 from dataclasses import dataclass, field
+import itertools
 import time
-import uuid
+
+_trade_seq = itertools.count(start=1)
 
 
 @dataclass(slots=True)
@@ -10,7 +12,7 @@ class Trade:
     
     Uses __slots__ for minimal memory footprint and fast attribute access.
     """
-    trade_id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    trade_id: str = field(default_factory=lambda: f"trd_{next(_trade_seq)}")
     symbol: str = ""
     buy_order_id: str = ""
     sell_order_id: str = ""

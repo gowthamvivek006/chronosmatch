@@ -18,7 +18,7 @@ class Order:
     Uses __slots__ to eliminate per-instance __dict__ memory overhead and
     accelerate attribute access on high-frequency trading paths.
     """
-    order_id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    order_id: str = field(default_factory=lambda: f"ord_{next(_sequence_counter)}")
     trader_id: str = ""
     symbol: str = ""
     side: OrderSide = OrderSide.BUY

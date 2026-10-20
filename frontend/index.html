@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronosMatch | High-Frequency Trading Engine Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0d14;
+      --bg-card: #121824;
+      --bg-input: #1a2234;
+      --border: #232f46;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --bid-green: #10b981;
+      --bid-bg: rgba(16, 185, 129, 0.12);
+      --ask-red: #ef4444;
+      --ask-bg: rgba(239, 68, 68, 0.12);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f1523;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .brand-tag {
+      font-size: 0.7rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .symbol-pills {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .symbol-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .symbol-btn.active, .symbol-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .btn-seed {
+      background: #047857;
+      color: #ecfdf5;
+      border: 1px solid #059669;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-seed:hover { background: #059669; }
+    
+    /* Ticker Summary Bar */
+    .ticker-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+    }
+    .ticker-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .ticker-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .ticker-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+    .val-bid { color: var(--bid-green); }
+    .val-ask { color: var(--ask-red); }
+    .val-neutral { color: #38bdf8; }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      gap: 1rem;
+      padding: 1rem;
+      flex: 1;
+    }
+    @media (max-width: 1200px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Order Entry Form */
+    .form-group {
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .btn-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .btn-toggle {
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .btn-toggle.buy.active {
+      background: var(--bid-green);
+      color: #000;
+      border-color: var(--bid-green);
+    }
+    .btn-toggle.sell.active {
+      background: var(--ask-red);
+      color: #fff;
+      border-color: var(--ask-red);
+    }
+    .btn-toggle.type.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    input, select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .btn-submit {
+      margin: 1rem;
+      padding: 0.8rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-submit.buy { background: var(--bid-green); color: #052e16; }
+    .btn-submit.sell { background: var(--ask-red); color: #fff; }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* Order Book Display */
+    .orderbook-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .book-column {
+      display: flex;
+      flex-direction: column;
+    }
+    .book-col-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .book-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0.35rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      position: relative;
+    }
+    .depth-bar {
+      position: absolute;
+      top: 0; bottom: 0;
+      z-index: 1;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .depth-bar.bid { right: 0; background: var(--bid-green); }
+    .depth-bar.ask { left: 0; background: var(--ask-red); }
+    .book-val { position: relative; z-index: 2; }
+    .price-bid { color: var(--bid-green); font-weight: 600; }
+    .price-ask { color: var(--ask-red); font-weight: 600; }
+    .qty-right { text-align: right; color: #cbd5e1; }
+
+    /* Tables (Recent Trades & Active Orders) */
+    .table-container {
+      overflow-y: auto;
+      max-height: 240px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+      font-weight: 500;
+      position: sticky; top: 0;
+    }
+    td {
+      padding: 0.4rem 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .btn-cancel {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid #991b1b;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+    .btn-cancel:hover { background: #991b1b; color: #fff; }
+
+    /* Performance Telemetry */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+    .tele-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem;
+    }
+    .tele-title { font-size: 0.7rem; color: var(--text-muted); }
+    .tele-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-top: 0.2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="logo-container">
+      <div class="brand-title">CHRONOSMATCH</div>
+      <div class="brand-tag">ZERO-COPY HFT ENGINE</div>
+    </div>
+
+    <div class="symbol-pills">
+      <button class="symbol-btn active" onclick="setSymbol('INFY')">INFY</button>
+      <button class="symbol-btn" onclick="setSymbol('TCS')">TCS</button>
+      <button class="symbol-btn" onclick="setSymbol('RELIANCE')">RELIANCE</button>
+      <button class="symbol-btn" onclick="setSymbol('HDFCBANK')">HDFCBANK</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-seed" onclick="seedDemoLiquidity()">⚡ Seed Liquidity</button>
+      <select id="userSelector" onchange="updatePortfolio()">
+        <option value="trader_alice">Account: trader_alice</option>
+        <option value="trader_bob">Account: trader_bob</option>
+        <option value="demo_trader">Account: demo_trader</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Market Header Ticker -->
+  <div class="ticker-bar">
+    <div class="ticker-item">
+      <span class="ticker-label">Symbol</span>
+      <span class="ticker-val" id="tickSymbol">INFY</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-label">Last Price</span>
+      <span class="ticker-val val-neutral" id="tickLast">₹--</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-label">Best Bid</span>
+      <span class="ticker-val val-bid" id="tickBid">₹--</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-label">Best Ask</span>
+      <span class="ticker-val val-ask" id="tickAsk">₹--</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-label">Spread</span>
+      <span class="ticker-val" id="tickSpread">₹--</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-label">Total Volume</span>
+      <span class="ticker-val" id="tickVolume">0</span>
+    </div>
+  </div>
+
+  <!-- Main Trading Desk Grid -->
+  <div class="main-grid">
+
+    <!-- Column 1: Order Placement & Portfolio -->
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="panel">
+        <div class="panel-header">
+          <span>ORDER PANEL</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">PRICE-TIME PRIORITY</span>
+        </div>
+
+        <!-- Buy / Sell Selector -->
+        <div class="form-group">
+          <div class="btn-toggle-group">
+            <button type="button" class="btn-toggle buy active" id="btnSideBuy" onclick="setSide('BUY')">BUY</button>
+            <button type="button" class="btn-toggle sell" id="btnSideSell" onclick="setSide('SELL')">SELL</button>
+          </div>
+        </div>
+
+        <!-- Limit / Market Selector -->
+        <div class="form-group">
+          <label class="form-label">ORDER TYPE</label>
+          <div class="btn-toggle-group">
+            <button type="button" class="btn-toggle type active" id="btnTypeLimit" onclick="setType('LIMIT')">LIMIT</button>
+            <button type="button" class="btn-toggle type" id="btnTypeMarket" onclick="setType('MARKET')">MARKET</button>
+          </div>
+        </div>
+
+        <!-- Quantity Input -->
+        <div class="form-group">
+          <label class="form-label">QUANTITY (SHARES)</label>
+          <input type="number" id="inputQuantity" value="50" min="1" step="1">
+        </div>
+
+        <!-- Price Input -->
+        <div class="form-group" id="priceGroup">
+          <label class="form-label">LIMIT PRICE (₹)</label>
+          <input type="number" id="inputPrice" value="500.00" min="0.05" step="0.5">
+        </div>
+
+        <button type="button" class="btn-submit buy" id="btnPlaceOrder" onclick="submitOrder()">PLACE BUY ORDER</button>
+      </div>
+
+      <!-- Account / Portfolio Summary Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>SIMULATED PORTFOLIO</span>
+          <span id="portfolioAccountId" style="font-size:0.75rem; color:#60a5fa;"></span>
+        </div>
+        <div style="padding: 0.8rem 1rem; display:flex; flex-direction:column; gap:0.4rem; font-size:0.85rem;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);">Cash Balance:</span>
+            <span id="portCash" style="font-family:'JetBrains Mono'; font-weight:700;">₹--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);">Locked Cash:</span>
+            <span id="portLocked" style="font-family:'JetBrains Mono'; color:#f59e0b;">₹--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);">Available Cash:</span>
+            <span id="portAvail" style="font-family:'JetBrains Mono'; color:var(--bid-green); font-weight:700;">₹--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:0.4rem; margin-top:0.2rem;">
+            <span style="color:var(--text-muted);">Holdings:</span>
+            <span id="portHoldings" style="font-family:'JetBrains Mono'; font-weight:600;">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2: Order Book & Active Orders -->
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="panel" style="flex:1;">
+        <div class="panel-header">
+          <span>ORDER BOOK</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">LEVEL 2 DEPTH</span>
+        </div>
+
+        <div class="orderbook-split">
+          <!-- Bids Side -->
+          <div class="book-column" style="border-right:1px solid var(--border);">
+            <div class="book-col-header">
+              <span>Qty</span>
+              <span style="text-align:right;">Bid (₹)</span>
+            </div>
+            <div id="bidsContainer"></div>
+          </div>
+
+          <!-- Asks Side -->
+          <div class="book-column">
+            <div class="book-col-header">
+              <span>Ask (₹)</span>
+              <span style="text-align:right;">Qty</span>
+            </div>
+            <div id="asksContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Orders with Cancellation -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>ACTIVE ORDERS</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">RESTING LIQUIDITY</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Side</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No active orders</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 3: Recent Trades & Engine Telemetry -->
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <!-- Recent Trades Stream -->
+      <div class="panel" style="flex:1;">
+        <div class="panel-header">
+          <span>RECENT TRADES</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">EXECUTED MATCHES</span>
+        </div>
+        <div class="table-container" style="max-height: 380px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTableBody">
+              <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No trades executed yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Engine Performance & Telemetry -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>ENGINE PERFORMANCE</span>
+          <span style="font-size:0.75rem; color:#10b981;">ACTIVE</span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="tele-card">
+            <div class="tele-title">Orders Processed</div>
+            <div class="tele-val" id="teleOrders">0</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-title">Trades Executed</div>
+            <div class="tele-val" id="teleTrades">0</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-title">Avg Latency</div>
+            <div class="tele-val" id="teleAvgLat">-- &micro;s</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-title">Matching Latency</div>
+            <div class="tele-val" id="teleNs">-- ns</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentSymbol = "INFY";
+    let currentSide = "BUY";
+    let currentType = "LIMIT";
+    const API_BASE = window.location.origin;
+
+    function setSymbol(sym) {
+      currentSymbol = sym;
+      document.querySelectorAll(".symbol-btn").forEach(b => {
+        b.classList.toggle("active", b.innerText === sym);
+      });
+      document.getElementById("tickSymbol").innerText = sym;
+      refreshMarket();
+      refreshOrderBook();
+      refreshTrades();
+    }
+
+    function setSide(side) {
+      currentSide = side;
+      const btnBuy = document.getElementById("btnSideBuy");
+      const btnSell = document.getElementById("btnSideSell");
+      const btnPlace = document.getElementById("btnPlaceOrder");
+
+      if (side === "BUY") {
+        btnBuy.classList.add("active");
+        btnSell.classList.remove("active");
+        btnPlace.className = "btn-submit buy";
+        btnPlace.innerText = "PLACE BUY ORDER";
+      } else {
+        btnBuy.classList.remove("active");
+        btnSell.classList.add("active");
+        btnPlace.className = "btn-submit sell";
+        btnPlace.innerText = "PLACE SELL ORDER";
+      }
+    }
+
+    function setType(type) {
+      currentType = type;
+      document.getElementById("btnTypeLimit").classList.toggle("active", type === "LIMIT");
+      document.getElementById("btnTypeMarket").classList.toggle("active", type === "MARKET");
+      document.getElementById("priceGroup").style.display = (type === "LIMIT") ? "flex" : "none";
+    }
+
+    async function refreshMarket() {
+      try {
+        const res = await fetch(`${API_BASE}/market/${currentSymbol}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById("tickLast").innerText = data.last_price ? `₹${data.last_price.toFixed(2)}` : "₹--";
+        document.getElementById("tickBid").innerText = data.best_bid ? `₹${data.best_bid.toFixed(2)}` : "₹--";
+        document.getElementById("tickAsk").innerText = data.best_ask ? `₹${data.best_ask.toFixed(2)}` : "₹--";
+        document.getElementById("tickSpread").innerText = data.spread ? `₹${data.spread.toFixed(2)}` : "₹--";
+        document.getElementById("tickVolume").innerText = data.total_volume.toLocaleString();
+      } catch (e) {
+        console.error("Market fetch error", e);
+      }
+    }
+
+    async function refreshOrderBook() {
+      try {
+        const res = await fetch(`${API_BASE}/orderbook/${currentSymbol}`);
+        if (!res.ok) return;
+        const book = await res.json();
+
+        // Render Bids
+        const bidsDiv = document.getElementById("bidsContainer");
+        bidsDiv.innerHTML = "";
+        const maxBidQty = Math.max(...(book.bids.map(b => b.quantity)), 100);
+        book.bids.forEach(b => {
+          const widthPct = Math.min(100, Math.round((b.quantity / maxBidQty) * 100));
+          const row = document.createElement("div");
+          row.className = "book-row";
+          row.innerHTML = `
+            <div class="depth-bar bid" style="width:${widthPct}%"></div>
+            <div class="book-val">${b.quantity}</div>
+            <div class="book-val price-bid qty-right">₹${b.price.toFixed(2)}</div>
+          `;
+          bidsDiv.appendChild(row);
+        });
+
+        // Render Asks
+        const asksDiv = document.getElementById("asksContainer");
+        asksDiv.innerHTML = "";
+        const maxAskQty = Math.max(...(book.asks.map(a => a.quantity)), 100);
+        book.asks.forEach(a => {
+          const widthPct = Math.min(100, Math.round((a.quantity / maxAskQty) * 100));
+          const row = document.createElement("div");
+          row.className = "book-row";
+          row.innerHTML = `
+            <div class="depth-bar ask" style="width:${widthPct}%"></div>
+            <div class="book-val price-ask">₹${a.price.toFixed(2)}</div>
+            <div class="book-val qty-right">${a.quantity}</div>
+          `;
+          asksDiv.appendChild(row);
+        });
+      } catch (e) {
+        console.error("Book fetch error", e);
+      }
+    }
+
+    async function refreshTrades() {
+      try {
+        const res = await fetch(`${API_BASE}/trades?symbol=${currentSymbol}&limit=20`);
+        if (!res.ok) return;
+        const trades = await res.json();
+        const tbody = document.getElementById("tradesTableBody");
+        if (trades.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No trades yet</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = trades.map(t => {
+          const timeStr = new Date(t.timestamp * 1000).toLocaleTimeString();
+          return `
+            <tr>
+              <td style="color:#38bdf8; font-weight:600;">₹${t.execution_price.toFixed(2)}</td>
+              <td>${t.quantity}</td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${timeStr}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) {
+        console.error("Trades fetch error", e);
+      }
+    }
+
+    async function refreshOrders() {
+      try {
+        const res = await fetch(`${API_BASE}/orders?limit=25`);
+        if (!res.ok) return;
+        const orders = await res.json();
+        const tbody = document.getElementById("ordersTableBody");
+        if (orders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No orders placed yet</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = orders.map(o => {
+          const shortId = o.order_id.slice(0, 8);
+          const sideColor = o.side === "BUY" ? "var(--bid-green)" : "var(--ask-red)";
+          const canCancel = (o.status === "PENDING" || o.status === "PARTIALLY_FILLED");
+          const cancelBtn = canCancel
+            ? `<button class="btn-cancel" onclick="cancelOrder('${o.order_id}')">Cancel</button>`
+            : `<span style="color:var(--text-muted); font-size:0.7rem;">--</span>`;
+
+          return `
+            <tr>
+              <td style="font-size:0.75rem;">${shortId}</td>
+              <td style="color:${sideColor}; font-weight:700;">${o.side}</td>
+              <td>${o.remaining_quantity} / ${o.quantity}</td>
+              <td>${o.price ? `₹${o.price.toFixed(2)}` : "MKT"}</td>
+              <td style="font-size:0.7rem; color:${o.status === 'FILLED' ? '#10b981' : '#f59e0b'};">${o.status}</td>
+              <td>${cancelBtn}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) {
+        console.error("Orders fetch error", e);
+      }
+    }
+
+    async function updatePortfolio() {
+      const user = document.getElementById("userSelector").value;
+      document.getElementById("portfolioAccountId").innerText = user;
+      try {
+        const res = await fetch(`${API_BASE}/portfolio/${user}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("portCash").innerText = `₹${data.cash_balance.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+        document.getElementById("portLocked").innerText = `₹${data.locked_cash.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+        document.getElementById("portAvail").innerText = `₹${data.available_cash.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+
+        const holdingsStr = data.positions.map(p => `${p.symbol}: ${p.quantity}`).join(", ") || "None";
+        document.getElementById("portHoldings").innerText = holdingsStr;
+      } catch (e) {
+        console.error("Portfolio fetch error", e);
+      }
+    }
+
+    async function refreshTelemetry() {
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const tele = data.telemetry;
+        document.getElementById("teleOrders").innerText = tele.orders_processed.toLocaleString();
+        document.getElementById("teleTrades").innerText = tele.trades_generated.toLocaleString();
+        document.getElementById("teleAvgLat").innerText = `${tele.avg_matching_latency_us} µs`;
+        document.getElementById("teleNs").innerText = `${tele.avg_matching_latency_ns} ns`;
+      } catch (e) {
+        console.error("Telemetry fetch error", e);
+      }
+    }
+
+    async function submitOrder() {
+      const user = document.getElementById("userSelector").value;
+      const qty = parseInt(document.getElementById("inputQuantity").value, 10);
+      const price = currentType === "LIMIT" ? parseFloat(document.getElementById("inputPrice").value) : null;
+
+      if (!qty || qty <= 0) {
+        alert("Please enter a valid quantity greater than 0.");
+        return;
+      }
+      if (currentType === "LIMIT" && (!price || price <= 0)) {
+        alert("Please enter a valid price greater than 0.");
+        return;
+      }
+
+      const payload = {
+        trader_id: user,
+        symbol: currentSymbol,
+        side: currentSide,
+        order_type: currentType,
+        quantity: qty,
+        price: price
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          alert(`Order Rejected: ${err.detail}`);
+          return;
+        }
+
+        // Trigger instant refreshes
+        await refreshAll();
+      } catch (e) {
+        alert(`Error placing order: ${e.message}`);
+      }
+    }
+
+    async function cancelOrder(orderId) {
+      try {
+        const res = await fetch(`${API_BASE}/orders/${orderId}`, { method: "DELETE" });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(`Cancellation error: ${err.detail}`);
+          return;
+        }
+        await refreshAll();
+      } catch (e) {
+        alert(`Error cancelling order: ${e.message}`);
+      }
+    }
+
+    async function seedDemoLiquidity() {
+      // Place several resting limit bids and asks around 500 to demonstrate order book
+      const basePrice = 500.0;
+      const seeds = [
+        { trader: "trader_alice", side: "BUY", qty: 100, price: 498.0 },
+        { trader: "trader_alice", side: "BUY", qty: 150, price: 499.0 },
+        { trader: "trader_alice", side: "BUY", qty: 200, price: 500.0 },
+        { trader: "trader_bob", side: "SELL", qty: 120, price: 502.0 },
+        { trader: "trader_bob", side: "SELL", qty: 180, price: 503.0 },
+        { trader: "trader_bob", side: "SELL", qty: 250, price: 505.0 },
+      ];
+
+      for (const s of seeds) {
+        await fetch(`${API_BASE}/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            trader_id: s.trader,
+            symbol: currentSymbol,
+            side: s.side,
+            order_type: "LIMIT",
+            quantity: s.qty,
+            price: s.price
+          })
+        });
+      }
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      await Promise.all([
+        refreshMarket(),
+        refreshOrderBook(),
+        refreshTrades(),
+        refreshOrders(),
+        updatePortfolio(),
+        refreshTelemetry()
+      ]);
+    }
+
+    // Initialize and start 1.5s background polling loop
+    window.addEventListener("DOMContentLoaded", () => {
+      refreshAll();
+      setInterval(refreshAll, 1500);
+    });
+  </script>
+</body>
+</html>

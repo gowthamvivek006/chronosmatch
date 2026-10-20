@@ -1,8 +1,28 @@
 """Main entrypoint for ChronosMatch FastAPI application."""
+import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import logger
+from app.database.connection import init_db
+from app.services.order_service import trading_service
+
+# Ensure SQLite schema is created immediately
+init_db()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application startup and shutdown events."""
+    logger.info("ChronosMatch startup: SQLite tables verified.")
+    yield
+    logger.info("ChronosMatch shutdown complete.")
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -10,9 +30,10 @@ app = FastAPI(
     description=settings.DESCRIPTION,
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
-# CORS Middleware for dashboard/frontend access
+# CORS Middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -33,15 +54,35 @@ def root():
     }
 
 
+# Register routes at both root and /api/v1 prefix for full compatibility
+app.include_router(api_router)
+app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+
 @app.get("/health", tags=["Health"])
 def health_check():
-    """Health check endpoint to verify backend vitality."""
-    logger.info("Health check ping received.")
+    """Health check and real-time engine telemetry."""
+    telemetry = trading_service.engine.telemetry
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
         "version": settings.VERSION,
+        "telemetry": telemetry,
     }
+
+
+# Static frontend dashboard mounting
+frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+if os.path.exists(frontend_path):
+    app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+
+    @app.get("/dashboard", tags=["Dashboard"])
+    def get_dashboard():
+        """Serve interactive demonstration trading dashboard."""
+        index_file = os.path.join(frontend_path, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+        return {"message": "Frontend index.html not found"}
 
 
 if __name__ == "__main__":

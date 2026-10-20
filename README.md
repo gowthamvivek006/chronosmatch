@@ -1,7 +1,7 @@
 # ChronosMatch: Zero-Copy High-Frequency Trading Engine
 
-> **Educational & Simulated Trading Engine**  
-> Built for Python Development Internship Demonstration, Project Report, and PPT.
+> **Educational & Simulated Trading Engine for Python Development Internship**  
+> Built for project review, examiner demonstration, technical project report, and PPT defense.
 
 ---
 
@@ -11,59 +11,49 @@
 
 ---
 
-## 🚀 Overview
-**ChronosMatch** is a high-performance simulated trading and order-matching engine designed to demonstrate the mechanics of modern electronic financial exchanges. At its core is a nanosecond-conscious, price-time priority matching engine, combined with simulated account balance tracking, order book depth visualization, and benchmarking instrumentation.
-
-### Key Highlights
-- **Price-Time Priority Matching Engine**: Strict matching conditions (Buy Price $\ge$ Sell Price) with FIFO execution at equal price levels.
-- **In-Memory Order Book**: Efficient bid/ask hierarchy with $O(1)$ / logarithmic level lookups.
-- **Zero-Copy & Memory Optimization Path**: Empirical profiling, comparison of baseline vs. optimized allocation, object reuse, and memory overhead minimization.
-- **FastAPI REST API**: Comprehensive OpenAPI/Swagger endpoints for order routing, order book depth, trade history, and account balances.
-- **Real-Time Interactive Dashboard**: Clean, responsive demonstration interface for placing orders, observing order book depth, trade ticks, and live engine latency.
-- **Repeatable Benchmarking Suite**: Quantitative throughput (orders/sec) and latency (microseconds) measurement across 1K, 10K, and 100K orders.
-
----
-
-## 🏗️ Architecture
-
-```
-chronosmatch/
-│
-├── backend/
-│   ├── app/
-│   │   ├── api/          # FastAPI route controllers
-│   │   ├── core/         # Configuration and structured logging
-│   │   ├── database/     # SQLAlchemy SQLite persistence layer
-│   │   ├── matching/     # In-memory order book & matching engine core
-│   │   ├── models/       # Domain and database models
-│   │   ├── schemas/      # Pydantic request/response schemas
-│   │   ├── services/     # Order, trading, and account services
-│   │   └── utils/        # Timing, profiling, and helper utilities
-│   │
-│   ├── tests/            # Comprehensive pytest test suite
-│   ├── benchmarks/       # Benchmarking scripts and performance profilers
-│   ├── requirements.txt  # Python package dependencies
-│   └── main.py           # Application entrypoint
-│
-├── frontend/             # Demonstration dashboard
-├── docs/                 # Architecture, API, and project report docs
-├── .gitignore            # Git exclusion rules
-└── README.md             # Project documentation
-```
+## 🚀 Key Features & Architectural Highlights
+- **Continuous Price-Time Priority Matching Engine**:
+  - Highest Bid and Lowest Ask matching priority.
+  - Double-ended queues (`collections.deque`) guaranteeing $O(1)$ FIFO order at identical price levels.
+  - Multi-level book sweeping and passive maker price determination.
+  - LIMIT and MARKET order support with liquidity exhaustion handling.
+- **In-Memory Limit Order Book**:
+  - Logarithmic price level indexing ($O(\log K)$) via binary search (`bisect`), avoiding full $O(N \log N)$ order re-sorting.
+  - $O(1)$ constant-time best bid and best ask lookups.
+  - Constant-time $O(1)$ order lookup and cancellation.
+  - Instantaneous Level 2 depth and bid-ask spread aggregation.
+- **Simulated Risk & Portfolio Management**:
+  - Pre-trade collateral locking for cash and share inventory.
+  - Instant trade settlement, balance adjustment, and price-improvement refunds.
+  - Collateral release upon order cancellation.
+- **Zero-Copy & Memory Optimization**:
+  - Slotted dataclasses (`__slots__`) eliminating `__dict__` hash table overhead (~60% memory savings per order).
+  - Zero intermediate dict/JSON conversions inside the critical matching loop.
+  - Sequential monotonic ID generation avoiding OS entropy bottlenecks.
+- **FastAPI REST API**:
+  - Endpoints for orders, Level 2 orderbook depth, trade execution history, and portfolios.
+  - Interactive Swagger OpenAPI documentation at `/docs`.
+- **Interactive Demonstration Dashboard**:
+  - High-tech financial terminal UI with Level 2 visual depth bars, order placement panel, active order cancellation, recent trades feed, and live engine latency telemetry.
+- **Automated Verification & Repeatable Benchmarking**:
+  - **58 automated pytest tests** covering domain logic, engine invariants, and APIs.
+  - Repeatable benchmark suite measuring 1K, 10K, and 100K orders with throughput and latency percentiles (P99).
 
 ---
 
 ## 🛠️ Technology Stack
 - **Language**: Python 3.11+
-- **Framework**: FastAPI (Asynchronous REST API)
-- **Validation**: Pydantic v2
-- **Database**: SQLite with SQLAlchemy 2.0 ORM
-- **Testing**: pytest & HTTPX
-- **Benchmarking**: `time.perf_counter()` and Python profiling tools
+- **REST Framework**: FastAPI & Starlette
+- **Server**: Uvicorn
+- **Validation**: Pydantic v2 & Pydantic-Settings
+- **Persistence**: SQLite with SQLAlchemy 2.0 ORM
+- **Testing**: Pytest & HTTPX
+- **Profiling**: `time.perf_counter()`, `time.perf_counter_ns()`, `tracemalloc`
+- **Dashboard**: HTML5, Vanilla JavaScript, CSS3 (JetBrains Mono)
 
 ---
 
-## 🚦 Getting Started
+## 🚦 Quick Start Guide
 
 ### 1. Prerequisites
 - Python 3.11 or higher
@@ -74,44 +64,60 @@ chronosmatch/
 # Navigate to the project root
 cd chronosmatch
 
-# Activate the virtual environment
+# Activate virtual environment
 .\.venv\Scripts\Activate.ps1
 
-# Install dependencies
+# Install requirements
 pip install -r backend\requirements.txt
 ```
 
-### 3. Run the Backend Server
+### 3. Run the Backend & Dashboard
 ```powershell
-# From the backend directory
-cd backend
-python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-- Interactive Swagger API Documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- Health Check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+- **Demonstration Dashboard**: [http://127.0.0.1:8000/dashboard](http://127.0.0.1:8000/dashboard)
+- **Interactive Swagger API Docs**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Health & Telemetry**: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
-### 4. Run the Test Suite
+### 4. Run Automated Tests
 ```powershell
-cd backend
-pytest -v
+.\.venv\Scripts\pytest.exe -v
 ```
+*(Runs 58 comprehensive automated tests across all components).*
+
+### 5. Run Performance Benchmarks
+```powershell
+.\.venv\Scripts\python.exe backend/benchmarks/benchmark.py
+```
+*(Runs 1K, 10K, and 100K order benchmarks measuring throughput, average latency, and P99 latency).*
 
 ---
 
-## 📈 Roadmap & Development Phases
-1. [x] **Phase 1: Project Setup & Baseline Environment**
-2. [ ] **Phase 2: Order Models & Validation**
-3. [ ] **Phase 3: Order Book (Bids/Asks, Depth, Spread)**
-4. [ ] **Phase 4: Matching Engine (Price-Time Priority)**
-5. [ ] **Phase 5: Trade Execution & Partial Fills**
-6. [ ] **Phase 6: Order Cancellation**
-7. [ ] **Phase 7: Account & Portfolio System**
-8. [ ] **Phase 8: Database & Persistence Layer**
-9. [ ] **Phase 9: FastAPI REST Endpoints**
-10. [ ] **Phase 10: Interactive Dashboard**
-11. [ ] **Phase 11: Comprehensive Test Suite**
-12. [ ] **Phase 12: Performance Benchmarking**
-13. [ ] **Phase 13: Zero-Copy & Allocation Optimization**
-14. [ ] **Phase 14: End-to-End Integration Testing**
-15. [ ] **Phase 15: Documentation & Report Materials**
-16. [ ] **Phase 16: Final Demonstration Preparation**
+## 📚 Project Documentation
+- [docs/architecture.md](docs/architecture.md) – Detailed system architecture, component breakdown, and Mermaid diagrams.
+- [docs/benchmark_report.md](docs/benchmark_report.md) – Empirical benchmark results, baseline comparison, and zero-copy investigation.
+- [docs/api_documentation.md](docs/api_documentation.md) – Complete REST API reference, request/response models, and status codes.
+- [docs/database.md](docs/database.md) – SQLite schema and Entity-Relationship Diagram (ERD).
+- [docs/project_report.md](docs/project_report.md) – Comprehensive internship final project report.
+- [docs/presentation_slides.md](docs/presentation_slides.md) – 12-slide presentation deck and speaker notes for PPT defense.
+- [docs/demo_guide.md](docs/demo_guide.md) – Step-by-step scripted examiner demonstration flow.
+
+---
+
+## 📈 Roadmap & Phase Status
+- [x] **Phase 1: Project Setup & Baseline Environment**
+- [x] **Phase 2: Order Models & Validation**
+- [x] **Phase 3: Order Book (Bids/Asks, Depth, Spread)**
+- [x] **Phase 4: Matching Engine (Price-Time Priority)**
+- [x] **Phase 5: Trade Execution & Partial Fills**
+- [x] **Phase 6: Order Cancellation**
+- [x] **Phase 7: Account & Portfolio System**
+- [x] **Phase 8: Database & Persistence Layer**
+- [x] **Phase 9: FastAPI REST Endpoints**
+- [x] **Phase 10: Interactive Dashboard**
+- [x] **Phase 11: Comprehensive Test Suite (58 Tests Passed)**
+- [x] **Phase 12: Performance Benchmarking**
+- [x] **Phase 13: Zero-Copy & Allocation Optimization**
+- [x] **Phase 14: Integration Testing**
+- [x] **Phase 15: Documentation & Report Materials**
+- [x] **Phase 16: Final Demonstration Preparation**

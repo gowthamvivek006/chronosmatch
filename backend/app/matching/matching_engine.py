@@ -179,7 +179,7 @@ class MatchingEngine:
                 book.add_order(buy_order)
             elif buy_order.order_type == OrderType.MARKET:
                 # Market order exhausted available liquidity; cancel remaining unfilled units
-                logger.info(
+                logger.debug(
                     "Market BUY order %s partially filled (%d/%d); remaining %d cancelled due to exhausted liquidity.",
                     buy_order.order_id, buy_order.filled_quantity, buy_order.quantity, buy_order.remaining_quantity
                 )
@@ -250,7 +250,7 @@ class MatchingEngine:
                 book.add_order(sell_order)
             elif sell_order.order_type == OrderType.MARKET:
                 # Market order exhausted available liquidity; cancel remaining unfilled units
-                logger.info(
+                logger.debug(
                     "Market SELL order %s partially filled (%d/%d); remaining %d cancelled due to exhausted liquidity.",
                     sell_order.order_id, sell_order.filled_quantity, sell_order.quantity, sell_order.remaining_quantity
                 )
@@ -268,11 +268,6 @@ class MatchingEngine:
         self._trades_by_symbol[sym].append(trade)
         self._last_price[sym] = trade.execution_price
         self._total_volume_by_symbol[sym] += trade.quantity
-
-        for oid in (trade.buy_order_id, trade.sell_order_id):
-            if oid not in self._trades_by_order:
-                self._trades_by_order[oid] = []
-            self._trades_by_order[oid].append(trade)
 
     def cancel_order(self, symbol: str, order_id: str) -> Order:
         """Cancel an open resting order in the book."""
@@ -297,7 +292,7 @@ class MatchingEngine:
     def get_trades_for_order(self, order_id: str) -> List[Trade]:
         """Retrieve all trades associated with a specific order ID."""
         with self._lock:
-            return list(self._trades_by_order.get(order_id, []))
+            return [t for t in self._trades if t.buy_order_id == order_id or t.sell_order_id == order_id]
 
     def get_market_summary(self, symbol: str) -> dict:
         """Return combined market snapshot (depth, BBO, last traded price, volume)."""
