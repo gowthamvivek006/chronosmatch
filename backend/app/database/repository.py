@@ -39,6 +39,9 @@ class DatabaseRepository:
     @staticmethod
     def save_trade(db: Session, trade: Trade) -> TradeDB:
         """Insert executed trade record into database."""
+        db_trade = db.query(TradeDB).filter(TradeDB.trade_id == trade.trade_id).first()
+        if db_trade:
+            return db_trade
         db_trade = TradeDB(
             trade_id=trade.trade_id,
             symbol=trade.symbol,

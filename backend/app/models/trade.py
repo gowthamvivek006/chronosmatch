@@ -12,7 +12,7 @@ class Trade:
     
     Uses __slots__ for minimal memory footprint and fast attribute access.
     """
-    trade_id: str = field(default_factory=lambda: f"trd_{next(_trade_seq)}")
+    trade_id: str = field(default_factory=lambda: f"trd_{int(time.time()*1000)}_{next(_trade_seq)}")
     symbol: str = ""
     buy_order_id: str = ""
     sell_order_id: str = ""
