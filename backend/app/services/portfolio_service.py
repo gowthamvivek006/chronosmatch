@@ -36,7 +36,7 @@ class PortfolioService:
                     for sym, qty in initial_holdings.items():
                         acc.deposit_shares(sym, qty)
                 self._accounts[aid] = acc
-                logger.info("Initialized simulated account '%s' with ₹%.2f cash.", aid, initial_cash)
+                logger.info("Initialized simulated account '%s' with INR %.2f cash.", aid, initial_cash)
             return self._accounts[aid]
 
     def get_account(self, account_id: str) -> Optional[Account]:
@@ -87,7 +87,7 @@ class PortfolioService:
             seller.execute_sell(trade.symbol, trade.quantity, trade.execution_price)
 
             logger.info(
-                "Settled trade %s: %d %s @ ₹%.2f between %s and %s.",
+                "Settled trade %s: %d %s @ INR %.2f between %s and %s.",
                 trade.trade_id, trade.quantity, trade.symbol, trade.execution_price,
                 trade.buyer_id, trade.seller_id
             )

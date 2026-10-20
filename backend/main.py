@@ -1,5 +1,10 @@
 """Main entrypoint for ChronosMatch FastAPI application."""
 import os
+import sys
+
+# Ensure backend root is on sys.path so 'app' is discoverable regardless of execution directory
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
