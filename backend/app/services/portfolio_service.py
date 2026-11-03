@@ -1,6 +1,7 @@
 """Portfolio and simulated account service."""
 import threading
 from typing import Dict, List, Optional
+from app.core.config import settings
 from app.core.exceptions import InsufficientFundsError, InsufficientHoldingsError
 from app.core.logging import logger
 from app.models.account import Account
@@ -16,25 +17,30 @@ class PortfolioService:
         self._accounts: Dict[str, Account] = {}
         self._lock = threading.RLock()
         
-        # Seed default demo accounts
-        self.get_or_create_account("trader_alice", initial_cash=200_000.0, initial_holdings={"INFY": 100, "TCS": 50})
-        self.get_or_create_account("trader_bob", initial_cash=200_000.0, initial_holdings={"INFY": 50, "RELIANCE": 100})
-        self.get_or_create_account("demo_trader", initial_cash=100_000.0, initial_holdings={"INFY": 200, "TCS": 100, "RELIANCE": 50})
+        # Default holdings across all supported symbols for seamless demo experience
+        default_shares = {sym: 500 for sym in settings.SUPPORTED_SYMBOLS}
+        
+        # Seed default demo accounts with generous cash and shares
+        self.get_or_create_account("trader_alice", initial_cash=1_000_000.0, initial_holdings=dict(default_shares))
+        self.get_or_create_account("trader_bob", initial_cash=1_000_000.0, initial_holdings=dict(default_shares))
+        self.get_or_create_account("demo_trader", initial_cash=1_000_000.0, initial_holdings=dict(default_shares))
 
     def get_or_create_account(
         self,
         account_id: str,
-        initial_cash: float = 100_000.0,
+        initial_cash: float = 500_000.0,
         initial_holdings: Optional[Dict[str, int]] = None
     ) -> Account:
-        """Retrieve existing account or initialize a new simulated account."""
+        """Retrieve existing account or initialize a new simulated account with demo assets."""
         aid = account_id.strip()
         with self._lock:
             if aid not in self._accounts:
                 acc = Account(account_id=aid, cash_balance=initial_cash)
-                if initial_holdings:
-                    for sym, qty in initial_holdings.items():
-                        acc.deposit_shares(sym, qty)
+                holdings = initial_holdings if initial_holdings is not None else {
+                    sym: 200 for sym in settings.SUPPORTED_SYMBOLS
+                }
+                for sym, qty in holdings.items():
+                    acc.deposit_shares(sym, qty)
                 self._accounts[aid] = acc
                 logger.info("Initialized simulated account '%s' with INR %.2f cash.", aid, initial_cash)
             return self._accounts[aid]
@@ -53,8 +59,8 @@ class PortfolioService:
                 if order.order_type == OrderType.LIMIT and order.price is not None:
                     required_cash = order.quantity * order.price
                 else:
-                    # For market orders, reserve based on last price or conservative estimate
-                    price = estimated_market_price if estimated_market_price else 1000.0
+                    # For market orders, reserve based on reference price or default
+                    price = estimated_market_price if (estimated_market_price and estimated_market_price > 0) else 500.0
                     required_cash = order.quantity * price
                 
                 acc.lock_cash(required_cash)
@@ -62,7 +68,7 @@ class PortfolioService:
                 # SELL: reserve asset shares
                 acc.lock_holding(order.symbol, order.quantity)
 
-    def release_reservation(self, order: Order) -> None:
+    def release_reservation(self, order: Order, unit_price: Optional[float] = None) -> None:
         """Release remaining locked collateral when an order is cancelled or expires."""
         with self._lock:
             acc = self.get_account(order.trader_id)
@@ -70,9 +76,9 @@ class PortfolioService:
                 return
 
             if order.side == OrderSide.BUY:
-                if order.price:
-                    refund = order.remaining_quantity * order.price
-                    acc.unlock_cash(refund)
+                px = order.price if order.price is not None else (unit_price if unit_price else 500.0)
+                refund = order.remaining_quantity * px
+                acc.unlock_cash(refund)
             else:
                 acc.unlock_holding(order.symbol, order.remaining_quantity)
 
@@ -100,10 +106,11 @@ class PortfolioService:
             positions = []
             total_holdings_value = 0.0
 
-            for sym, qty in acc.holdings.items():
+            for sym in settings.SUPPORTED_SYMBOLS:
+                qty = acc.holdings.get(sym, 0)
                 locked = acc.locked_holdings.get(sym, 0)
                 avail = max(0, qty - locked)
-                px = prices.get(sym, 0.0)
+                px = prices.get(sym, 500.0)
                 mkt_val = round(qty * px, 2)
                 total_holdings_value += mkt_val
 
