@@ -99,6 +99,12 @@ class OrderService:
             if not order:
                 raise OrderNotFoundError(order_id)
 
+            if not order.is_active:
+                from app.core.exceptions import InvalidOrderStateError
+                raise InvalidOrderStateError(
+                    f"Cannot cancel order '{order_id}' with status '{order.status.value}'."
+                )
+
             # 1. Cancel in resting book
             cancelled_order = self.engine.cancel_order(order.symbol, order_id)
 

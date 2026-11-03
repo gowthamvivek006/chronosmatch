@@ -1,0 +1,153 @@
+"""Authentication API endpoints for login and registration."""
+import hashlib
+import re
+import secrets
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
+from app.database.models import UserDB, hash_password, verify_password
+from app.schemas.auth import AuthResponse, LoginRequest, RegisterRequest, UserProfileResponse
+from app.services.order_service import trading_service
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+def _clean_email(email: str) -> str:
+    cleaned = email.strip().lower()
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", cleaned):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid email format. Please provide a valid email address.",
+        )
+    return cleaned
+
+
+@router.post("/login", response_model=AuthResponse)
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Authenticate with email and password."""
+    email = _clean_email(payload.email)
+    user = db.query(UserDB).filter(UserDB.email == email).first()
+
+    if not user:
+        # If user does not exist, check if credentials match default demo patterns
+        demo_map = {
+            "alice@chronosmatch.com": ("alice123", "Alice Trader", "trader_alice"),
+            "bob@chronosmatch.com": ("bob123", "Bob Trader", "trader_bob"),
+            "demo@chronosmatch.com": ("demo123", "Demo Trader", "demo_trader"),
+        }
+        if email in demo_map:
+            expected_pwd, name, acc_id = demo_map[email]
+            if payload.password == expected_pwd:
+                user = UserDB(
+                    email=email,
+                    password_hash=hash_password(expected_pwd),
+                    full_name=name,
+                    account_id=acc_id,
+                )
+                db.add(user)
+                db.commit()
+                db.refresh(user)
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid email or password.",
+                )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found. Please register or verify your credentials.",
+            )
+
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password.",
+        )
+
+    # Ensure simulated account exists and is ready
+    trading_service.portfolio.get_or_create_account(user.account_id)
+
+    token = secrets.token_urlsafe(32)
+    return AuthResponse(
+        access_token=token,
+        token_type="bearer",
+        email=user.email,
+        account_id=user.account_id,
+        full_name=user.full_name or user.account_id,
+        message=f"Welcome back, {user.full_name or user.account_id}!",
+    )
+
+
+@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    """Register a new trader account with simulated starting capital."""
+    email = _clean_email(payload.email)
+
+    existing = db.query(UserDB).filter(UserDB.email == email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An account with this email already exists. Please sign in instead.",
+        )
+
+    # Derive unique account_id if not specified
+    account_id = payload.account_id.strip() if payload.account_id else f"trader_{email.split('@')[0]}"
+    # Clean characters
+    account_id = re.sub(r"[^a-zA-Z0-9_]", "_", account_id)
+
+    new_user = UserDB(
+        email=email,
+        password_hash=hash_password(payload.password),
+        full_name=payload.full_name.strip() if payload.full_name else account_id,
+        account_id=account_id,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    # Seed initial demo balance and holdings for the new trader
+    from app.core.config import settings
+    trading_service.portfolio.get_or_create_account(
+        account_id=account_id,
+        initial_cash=1_000_000.0,
+        initial_holdings={sym: 500 for sym in settings.SUPPORTED_SYMBOLS},
+    )
+
+    token = secrets.token_urlsafe(32)
+    return AuthResponse(
+        access_token=token,
+        token_type="bearer",
+        email=new_user.email,
+        account_id=new_user.account_id,
+        full_name=new_user.full_name,
+        message=f"Account created successfully for {new_user.email}.",
+    )
+
+
+@router.get("/demo-users")
+def get_demo_users():
+    """Retrieve pre-configured demo user accounts for rapid testing."""
+    return [
+        {
+            "name": "Alice Trader",
+            "email": "alice@chronosmatch.com",
+            "password": "alice123",
+            "account_id": "trader_alice",
+            "role": "Liquidity Maker / Institutional",
+        },
+        {
+            "name": "Bob Trader",
+            "email": "bob@chronosmatch.com",
+            "password": "bob123",
+            "account_id": "trader_bob",
+            "role": "Active Trader / Sweeper",
+        },
+        {
+            "name": "Demo Trader",
+            "email": "demo@chronosmatch.com",
+            "password": "demo123",
+            "account_id": "demo_trader",
+            "role": "General Retail Demo",
+        },
+    ]

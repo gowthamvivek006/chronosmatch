@@ -179,6 +179,8 @@ class MatchingEngine:
                 book.add_order(buy_order)
             elif buy_order.order_type == OrderType.MARKET:
                 # Market order exhausted available liquidity; cancel remaining unfilled units
+                if buy_order.filled_quantity == 0:
+                    buy_order.cancel()
                 logger.debug(
                     "Market BUY order %s partially filled (%d/%d); remaining %d cancelled due to exhausted liquidity.",
                     buy_order.order_id, buy_order.filled_quantity, buy_order.quantity, buy_order.remaining_quantity
@@ -250,6 +252,8 @@ class MatchingEngine:
                 book.add_order(sell_order)
             elif sell_order.order_type == OrderType.MARKET:
                 # Market order exhausted available liquidity; cancel remaining unfilled units
+                if sell_order.filled_quantity == 0:
+                    sell_order.cancel()
                 logger.debug(
                     "Market SELL order %s partially filled (%d/%d); remaining %d cancelled due to exhausted liquidity.",
                     sell_order.order_id, sell_order.filled_quantity, sell_order.quantity, sell_order.remaining_quantity

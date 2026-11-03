@@ -1,7 +1,30 @@
 """SQLAlchemy ORM models for persistent storage."""
+import hashlib
 import time
 from sqlalchemy import Column, Float, Integer, String
 from app.database.connection import Base
+
+
+def hash_password(password: str) -> str:
+    """Generate deterministic salted SHA-256 hash for authentication."""
+    salt = "chronos_match_salt_v1_"
+    return hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+
+
+def verify_password(plain_password: str, password_hash: str) -> bool:
+    """Verify plain password against stored hash."""
+    return hash_password(plain_password) == password_hash
+
+
+class UserDB(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(120), unique=True, index=True, nullable=False)
+    password_hash = Column(String(256), nullable=False)
+    full_name = Column(String(100), default="")
+    account_id = Column(String(50), index=True, nullable=False)
+    created_at = Column(Float, default=time.time)
 
 
 class AccountDB(Base):

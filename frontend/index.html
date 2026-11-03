@@ -6,7 +6,7 @@
   <title>ChronosMatch | High-Frequency Trading Engine Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #0a0d14;
@@ -20,7 +20,8 @@
       --ask-red: #ef4444;
       --ask-bg: rgba(239, 68, 68, 0.12);
       --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.3);
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,7 +31,171 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
+
+    /* ==========================================================================
+       LOGIN & REGISTRATION OVERLAY
+       ========================================================================== */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, #172554 0%, #0a0d14 70%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .auth-card {
+      background: rgba(18, 24, 36, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.15);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .auth-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .auth-badge {
+      font-size: 0.7rem;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.5px;
+    }
+    .auth-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .auth-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .auth-tab {
+      padding: 0.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .auth-field label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .auth-btn-submit {
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .auth-btn-submit:hover {
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .auth-btn-submit:active {
+      transform: scale(0.98);
+    }
+    .auth-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: none;
+    }
+    .demo-shelf {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .demo-shelf-title {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+    .demo-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .demo-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.45rem 0.2rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .demo-chip:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #60a5fa;
+    }
+
+    /* ==========================================================================
+       DASHBOARD HEADER
+       ========================================================================== */
     header {
       background: #0f1523;
       border-bottom: 1px solid var(--border);
@@ -86,7 +251,25 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bid-green);
+      box-shadow: 0 0 8px var(--bid-green);
     }
     .btn-seed {
       background: #047857;
@@ -100,8 +283,25 @@
       transition: background 0.2s;
     }
     .btn-seed:hover { background: #059669; }
-    
-    /* Ticker Summary Bar */
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover {
+      background: var(--ask-red);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       TICKER SUMMARY BAR
+       ========================================================================== */
     .ticker-bar {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -130,7 +330,9 @@
     .val-ask { color: var(--ask-red); }
     .val-neutral { color: #38bdf8; }
 
-    /* Main Grid */
+    /* ==========================================================================
+       MAIN TRADING GRID
+       ========================================================================== */
     .main-grid {
       display: grid;
       grid-template-columns: 320px 1fr 340px;
@@ -162,7 +364,7 @@
 
     /* Order Entry Form */
     .form-group {
-      padding: 0.8rem 1rem;
+      padding: 0.75rem 1rem;
       display: flex;
       flex-direction: column;
       gap: 0.4rem;
@@ -236,6 +438,7 @@
       grid-template-columns: 1fr 1fr;
       flex: 1;
       overflow-y: auto;
+      min-height: 250px;
     }
     .book-column {
       display: flex;
@@ -273,7 +476,7 @@
     .price-ask { color: var(--ask-red); font-weight: 600; }
     .qty-right { text-align: right; color: #cbd5e1; }
 
-    /* Tables (Recent Trades & Active Orders) */
+    /* Tables (Recent Trades & Orders) */
     .table-container {
       overflow-y: auto;
       max-height: 240px;
@@ -308,6 +511,57 @@
     }
     .btn-cancel:hover { background: #991b1b; color: #fff; }
 
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .badge-filled {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-partial {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge-cancelled {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Sub-tabs for orders panel */
+    .order-subtabs {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .order-subtab {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .order-subtab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     /* Performance Telemetry */
     .telemetry-grid {
       display: grid;
@@ -329,11 +583,103 @@
       color: #38bdf8;
       margin-top: 0.2rem;
     }
+
+    /* Floating Toast Alerts */
+    #toastContainer {
+      position: fixed;
+      top: 1rem;
+      right: 1.5rem;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1e293b;
+      border-left: 4px solid var(--accent);
+      color: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      animation: slideIn 0.25s ease-out;
+      pointer-events: auto;
+    }
+    .toast.success { border-left-color: var(--bid-green); }
+    .toast.warning { border-left-color: var(--amber); }
+    .toast.error { border-left-color: var(--ask-red); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
+  <!-- ==========================================================================
+       LOGIN & AUTH OVERLAY MODAL
+       ========================================================================== -->
+  <div id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="auth-badge">SIMULATED HFT ENGINE</span>
+        <h1 class="auth-title">CHRONOSMATCH</h1>
+        <p class="auth-subtitle">Sign in with email & password to access the trading terminal</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</div>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <form class="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="auth-field" id="nameField" style="display:none;">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="e.g. John Doe">
+        </div>
+
+        <div class="auth-field">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" value="alice@chronosmatch.com" placeholder="trader@chronosmatch.com" required>
+        </div>
+
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="authPassword" value="alice123" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="auth-btn-submit" id="btnAuthSubmit">ACCESS TRADING TERMINAL</button>
+      </form>
+
+      <!-- 1-Click Quick Demo Profiles for Presentations -->
+      <div class="demo-shelf">
+        <span class="demo-shelf-title">Quick Demo Login (1-Click Fill)</span>
+        <div class="demo-chips">
+          <button type="button" class="demo-chip" onclick="quickFill('alice@chronosmatch.com', 'alice123')">
+            👤 Alice
+          </button>
+          <button type="button" class="demo-chip" onclick="quickFill('bob@chronosmatch.com', 'bob123')">
+            👤 Bob
+          </button>
+          <button type="button" class="demo-chip" onclick="quickFill('demo@chronosmatch.com', 'demo123')">
+            ⚡ Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== -->
   <header>
     <div class="logo-container">
       <div class="brand-title">CHRONOSMATCH</div>
@@ -349,15 +695,25 @@
 
     <div class="header-actions">
       <button class="btn-seed" onclick="seedDemoLiquidity()">⚡ Seed Liquidity</button>
-      <select id="userSelector" onchange="updatePortfolio()">
+
+      <div class="user-pill" id="userPill">
+        <span class="user-dot"></span>
+        <span id="headerUserName">Trader Alice</span>
+      </div>
+
+      <select id="userSelector" onchange="switchAccountSelector()" style="font-size:0.8rem; padding:0.35rem 0.6rem;">
         <option value="trader_alice">Account: trader_alice</option>
         <option value="trader_bob">Account: trader_bob</option>
         <option value="demo_trader">Account: demo_trader</option>
       </select>
+
+      <button class="btn-logout" onclick="handleLogout()">⏻ Logout</button>
     </div>
   </header>
 
-  <!-- Market Header Ticker -->
+  <!-- ==========================================================================
+       MARKET TICKER SUMMARY BAR
+       ========================================================================== -->
   <div class="ticker-bar">
     <div class="ticker-item">
       <span class="ticker-label">Symbol</span>
@@ -385,7 +741,9 @@
     </div>
   </div>
 
-  <!-- Main Trading Desk Grid -->
+  <!-- ==========================================================================
+       MAIN TRADING DESK GRID
+       ========================================================================== -->
   <div class="main-grid">
 
     <!-- Column 1: Order Placement & Portfolio -->
@@ -432,7 +790,7 @@
       <div class="panel">
         <div class="panel-header">
           <span>SIMULATED PORTFOLIO</span>
-          <span id="portfolioAccountId" style="font-size:0.75rem; color:#60a5fa;"></span>
+          <span id="portfolioAccountId" style="font-size:0.75rem; color:#60a5fa;">trader_alice</span>
         </div>
         <div style="padding: 0.8rem 1rem; display:flex; flex-direction:column; gap:0.4rem; font-size:0.85rem;">
           <div style="display:flex; justify-content:space-between;">
@@ -449,7 +807,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:0.4rem; margin-top:0.2rem;">
             <span style="color:var(--text-muted);">Holdings:</span>
-            <span id="portHoldings" style="font-family:'JetBrains Mono'; font-weight:600;">--</span>
+            <span id="portHoldings" style="font-family:'JetBrains Mono'; font-weight:600; font-size:0.8rem;">--</span>
           </div>
         </div>
       </div>
@@ -484,11 +842,17 @@
         </div>
       </div>
 
-      <!-- Active Orders with Cancellation -->
+      <!-- Orders Table with Resting vs History Tabs -->
       <div class="panel">
         <div class="panel-header">
-          <span>ACTIVE ORDERS</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">RESTING LIQUIDITY</span>
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <span>ORDERS</span>
+            <div class="order-subtabs">
+              <button class="order-subtab active" id="subtabResting" onclick="setOrderTab('resting')">Resting in Book</button>
+              <button class="order-subtab" id="subtabAll" onclick="setOrderTab('all')">All History</button>
+            </div>
+          </div>
+          <span style="font-size:0.72rem; color:var(--text-muted);" id="orderCountBadge">0 active</span>
         </div>
         <div class="table-container">
           <table>
@@ -503,7 +867,7 @@
               </tr>
             </thead>
             <tbody id="ordersTableBody">
-              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No active orders</td></tr>
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No orders to display</td></tr>
             </tbody>
           </table>
         </div>
@@ -563,12 +927,145 @@
 
   </div>
 
+  <!-- ==========================================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ========================================================================== -->
   <script>
     let currentSymbol = "INFY";
     let currentSide = "BUY";
     let currentType = "LIMIT";
+    let currentOrderTab = "resting"; // 'resting' or 'all'
+    let currentAuthMode = "signin";   // 'signin' or 'register'
     const API_BASE = window.location.origin;
 
+    // Toast notification helper
+    function showNotification(message, type = 'info') {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 400);
+      }, 4500);
+    }
+
+    // ==========================================================================
+    // AUTHENTICATION LOGIC
+    // ==========================================================================
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      document.getElementById("tabSignIn").classList.toggle("active", mode === 'signin');
+      document.getElementById("tabRegister").classList.toggle("active", mode === 'register');
+      document.getElementById("nameField").style.display = (mode === 'register') ? 'flex' : 'none';
+      document.getElementById("btnAuthSubmit").innerText = (mode === 'register') ? 'CREATE ACCOUNT' : 'ACCESS TRADING TERMINAL';
+      document.getElementById("authError").style.display = 'none';
+    }
+
+    function quickFill(email, pwd) {
+      switchAuthTab('signin');
+      document.getElementById("authEmail").value = email;
+      document.getElementById("authPassword").value = pwd;
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("authError");
+      errBox.style.display = 'none';
+
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const fullName = document.getElementById("authName").value.trim();
+
+      const endpoint = currentAuthMode === 'signin' ? `${API_BASE}/auth/login` : `${API_BASE}/auth/register`;
+      const body = currentAuthMode === 'signin'
+        ? { email, password }
+        : { email, password, full_name: fullName };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.innerText = data.detail || 'Authentication failed. Please verify credentials.';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        // Save session
+        localStorage.setItem("chronos_user", JSON.stringify({
+          email: data.email,
+          account_id: data.account_id,
+          full_name: data.full_name,
+          token: data.access_token
+        }));
+
+        applyUserSession(data);
+        showNotification(`Welcome, ${data.full_name || data.email}! Logged in as ${data.account_id}.`, 'success');
+      } catch (err) {
+        errBox.innerText = `Network error: ${err.message}`;
+        errBox.style.display = 'block';
+      }
+    }
+
+    function applyUserSession(user) {
+      document.getElementById("authOverlay").style.display = 'none';
+      document.getElementById("headerUserName").innerText = `${user.full_name} (${user.email})`;
+      
+      // Sync selector option or append if missing
+      const sel = document.getElementById("userSelector");
+      let found = false;
+      for (let opt of sel.options) {
+        if (opt.value === user.account_id) {
+          sel.value = user.account_id;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        const newOpt = document.createElement("option");
+        newOpt.value = user.account_id;
+        newOpt.text = `Account: ${user.account_id}`;
+        sel.appendChild(newOpt);
+        sel.value = user.account_id;
+      }
+      refreshAll();
+    }
+
+    function checkExistingAuth() {
+      const stored = localStorage.getItem("chronos_user");
+      if (stored) {
+        try {
+          const user = JSON.parse(stored);
+          applyUserSession(user);
+          return;
+        } catch (e) {
+          localStorage.removeItem("chronos_user");
+        }
+      }
+      document.getElementById("authOverlay").style.display = 'flex';
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("chronos_user");
+      document.getElementById("authOverlay").style.display = 'flex';
+      showNotification('Logged out successfully.', 'info');
+    }
+
+    function switchAccountSelector() {
+      updatePortfolio();
+    }
+
+    // ==========================================================================
+    // TRADING DESK INTERACTIONS
+    // ==========================================================================
     function setSymbol(sym) {
       currentSymbol = sym;
       document.querySelectorAll(".symbol-btn").forEach(b => {
@@ -604,6 +1101,13 @@
       document.getElementById("btnTypeLimit").classList.toggle("active", type === "LIMIT");
       document.getElementById("btnTypeMarket").classList.toggle("active", type === "MARKET");
       document.getElementById("priceGroup").style.display = (type === "LIMIT") ? "flex" : "none";
+    }
+
+    function setOrderTab(tab) {
+      currentOrderTab = tab;
+      document.getElementById("subtabResting").classList.toggle("active", tab === 'resting');
+      document.getElementById("subtabAll").classList.toggle("active", tab === 'all');
+      refreshOrders();
     }
 
     async function refreshMarket() {
@@ -691,29 +1195,62 @@
 
     async function refreshOrders() {
       try {
-        const res = await fetch(`${API_BASE}/orders?limit=25`);
+        const res = await fetch(`${API_BASE}/orders?limit=40`);
         if (!res.ok) return;
-        const orders = await res.json();
+        const allOrders = await res.json();
+
+        // Filter based on selected subtab
+        let filteredOrders = allOrders;
+        if (currentOrderTab === 'resting') {
+          filteredOrders = allOrders.filter(o => 
+            (o.status === "PENDING" || o.status === "PARTIALLY_FILLED") && 
+            o.order_type === "LIMIT" && 
+            o.remaining_quantity > 0
+          );
+        }
+
+        document.getElementById("orderCountBadge").innerText = `${filteredOrders.length} ${currentOrderTab === 'resting' ? 'resting' : 'total'}`;
+
         const tbody = document.getElementById("ordersTableBody");
-        if (orders.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No orders placed yet</td></tr>`;
+        if (filteredOrders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:1rem;">No ${currentOrderTab === 'resting' ? 'resting' : ''} orders</td></tr>`;
           return;
         }
-        tbody.innerHTML = orders.map(o => {
-          const shortId = o.order_id.slice(0, 8);
+
+        tbody.innerHTML = filteredOrders.map(o => {
+          const shortId = o.order_id.slice(0, 10);
           const sideColor = o.side === "BUY" ? "var(--bid-green)" : "var(--ask-red)";
-          const canCancel = (o.status === "PENDING" || o.status === "PARTIALLY_FILLED");
-          const cancelBtn = canCancel
+          
+          // Badge generation
+          let badgeClass = "badge-pending";
+          let badgeText = o.status;
+          if (o.status === 'FILLED') {
+            badgeClass = "badge-filled";
+            badgeText = "FILLED";
+          } else if (o.status === 'PARTIALLY_FILLED') {
+            badgeClass = "badge-partial";
+            badgeText = `PARTIAL (${o.filled_quantity}/${o.quantity})`;
+          } else if (o.status === 'CANCELLED') {
+            badgeClass = "badge-cancelled";
+            badgeText = "CANCELLED";
+          } else if (o.status === 'PENDING') {
+            badgeClass = "badge-pending";
+            badgeText = "RESTING IN BOOK";
+          }
+
+          // Cancellation action only for orders actively resting in book
+          const isResting = (o.status === "PENDING" || o.status === "PARTIALLY_FILLED") && o.order_type === "LIMIT" && o.remaining_quantity > 0;
+          const cancelBtn = isResting
             ? `<button class="btn-cancel" onclick="cancelOrder('${o.order_id}')">Cancel</button>`
             : `<span style="color:var(--text-muted); font-size:0.7rem;">--</span>`;
 
           return `
             <tr>
-              <td style="font-size:0.75rem;">${shortId}</td>
+              <td style="font-size:0.75rem;" title="${o.order_id}">${shortId}</td>
               <td style="color:${sideColor}; font-weight:700;">${o.side}</td>
               <td>${o.remaining_quantity} / ${o.quantity}</td>
               <td>${o.price ? `₹${o.price.toFixed(2)}` : "MKT"}</td>
-              <td style="font-size:0.7rem; color:${o.status === 'FILLED' ? '#10b981' : '#f59e0b'};">${o.status}</td>
+              <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
               <td>${cancelBtn}</td>
             </tr>
           `;
@@ -762,11 +1299,11 @@
       const price = currentType === "LIMIT" ? parseFloat(document.getElementById("inputPrice").value) : null;
 
       if (!qty || qty <= 0) {
-        alert("Please enter a valid quantity greater than 0.");
+        showNotification("Please enter a valid quantity greater than 0.", "error");
         return;
       }
       if (currentType === "LIMIT" && (!price || price <= 0)) {
-        alert("Please enter a valid price greater than 0.");
+        showNotification("Please enter a valid limit price greater than 0.", "error");
         return;
       }
 
@@ -786,36 +1323,54 @@
           body: JSON.stringify(payload)
         });
 
+        const data = await res.json();
         if (!res.ok) {
-          const err = await res.json();
-          alert(`Order Rejected: ${err.detail}`);
+          showNotification(`Order Rejected: ${data.detail}`, 'error');
           return;
         }
 
-        // Trigger instant refreshes
+        // Informative, clear feedback based on match result
+        if (data.order_type === 'MARKET') {
+          if (data.filled_quantity === 0) {
+            showNotification(`⚠️ Market order cancelled: Zero opposite liquidity available in the book for ${currentSymbol}. Place a LIMIT order or click "⚡ Seed Liquidity" first!`, 'warning');
+          } else if (data.remaining_quantity > 0) {
+            showNotification(`⚡ Market order partially filled: ${data.filled_quantity} shares executed. Remainder cancelled due to liquidity exhaustion.`, 'info');
+          } else {
+            showNotification(`🎉 Market order executed: 100% matched (${data.filled_quantity} shares)!`, 'success');
+          }
+        } else {
+          if (data.status === 'FILLED') {
+            showNotification(`🎉 Limit order 100% filled immediately (${data.filled_quantity} shares)!`, 'success');
+          } else if (data.status === 'PARTIALLY_FILLED') {
+            showNotification(`⚡ Limit order partially filled (${data.filled_quantity} shares). ${data.remaining_quantity} shares resting in book.`, 'info');
+          } else {
+            showNotification(`📋 Limit order resting in book: ${data.quantity} shares @ ₹${data.price.toFixed(2)}.`, 'success');
+          }
+        }
+
         await refreshAll();
       } catch (e) {
-        alert(`Error placing order: ${e.message}`);
+        showNotification(`Order placement error: ${e.message}`, 'error');
       }
     }
 
     async function cancelOrder(orderId) {
       try {
         const res = await fetch(`${API_BASE}/orders/${orderId}`, { method: "DELETE" });
+        const data = await res.json();
         if (!res.ok) {
-          const err = await res.json();
-          alert(`Cancellation error: ${err.detail}`);
+          showNotification(`Cancellation error: ${data.detail}`, 'error');
           return;
         }
+        showNotification(`Order ${orderId.slice(0,8)} cancelled successfully. Collateral refunded.`, 'info');
         await refreshAll();
       } catch (e) {
-        alert(`Error cancelling order: ${e.message}`);
+        showNotification(`Error cancelling order: ${e.message}`, 'error');
       }
     }
 
     async function seedDemoLiquidity() {
-      // Place several resting limit bids and asks around 500 to demonstrate order book
-      const basePrice = 500.0;
+      showNotification(`Seeding resting liquidity for ${currentSymbol}...`, 'info');
       const seeds = [
         { trader: "trader_alice", side: "BUY", qty: 100, price: 498.0 },
         { trader: "trader_alice", side: "BUY", qty: 150, price: 499.0 },
@@ -839,6 +1394,7 @@
           })
         });
       }
+      showNotification(`Liquidity seeded successfully! Best Bid: ₹500.00 | Best Ask: ₹502.00`, 'success');
       await refreshAll();
     }
 
@@ -853,9 +1409,9 @@
       ]);
     }
 
-    // Initialize and start 1.5s background polling loop
+    // Startup initialization
     window.addEventListener("DOMContentLoaded", () => {
-      refreshAll();
+      checkExistingAuth();
       setInterval(refreshAll, 1500);
     });
   </script>

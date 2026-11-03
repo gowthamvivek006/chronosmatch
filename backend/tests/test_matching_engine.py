@@ -199,6 +199,19 @@ class TestMatchingEngineCore:
         assert book.is_empty is True
         assert book.total_bid_volume == 0
 
+    def test_market_order_zero_liquidity_cancelled(self, engine: MatchingEngine):
+        """Market BUY with empty book must transition to CANCELLED instead of staying PENDING."""
+        market_buy = Order(
+            trader_id="m_buyer", symbol="INFY", side=OrderSide.BUY,
+            order_type=OrderType.MARKET, quantity=50
+        )
+        res = engine.process_order(market_buy)
+        assert res.trade_count == 0
+        assert res.filled_quantity == 0
+        assert market_buy.status == OrderStatus.CANCELLED
+        book = engine.get_or_create_book("INFY")
+        assert book.is_empty is True
+
     def test_market_summary_and_trade_lookups(self, engine: MatchingEngine):
         """Test telemetry, market depth summary, and trade indexing."""
         engine.process_order(Order(trader_id="s1", symbol="INFY", side=OrderSide.SELL, quantity=50, price=500.0))

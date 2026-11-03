@@ -36,11 +36,9 @@ class PortfolioService:
         with self._lock:
             if aid not in self._accounts:
                 acc = Account(account_id=aid, cash_balance=initial_cash)
-                holdings = initial_holdings if initial_holdings is not None else {
-                    sym: 200 for sym in settings.SUPPORTED_SYMBOLS
-                }
-                for sym, qty in holdings.items():
-                    acc.deposit_shares(sym, qty)
+                if initial_holdings:
+                    for sym, qty in initial_holdings.items():
+                        acc.deposit_shares(sym, qty)
                 self._accounts[aid] = acc
                 logger.info("Initialized simulated account '%s' with INR %.2f cash.", aid, initial_cash)
             return self._accounts[aid]

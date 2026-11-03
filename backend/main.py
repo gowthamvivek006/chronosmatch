@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -49,8 +49,13 @@ app.add_middleware(
 
 
 @app.get("/", tags=["Root"])
-def root():
-    """Root status endpoint."""
+def root(request: Request):
+    """Root status endpoint or browser dashboard view."""
+    accept = request.headers.get("accept", "")
+    if "text/html" in accept and "application/json" not in accept:
+        index_file = os.path.join(frontend_path, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
     return {
         "project": settings.PROJECT_NAME,
         "version": settings.VERSION,
