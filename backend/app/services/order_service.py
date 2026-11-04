@@ -44,6 +44,9 @@ class OrderService:
             ref_price = market_summary.get("last_price") or (
                 market_summary.get("best_ask") if order.side == OrderSide.BUY else market_summary.get("best_bid")
             )
+            if not ref_price or ref_price <= 0:
+                from app.core.companies import get_reference_price
+                ref_price = get_reference_price(order.symbol)
 
             # 3. Reserve collateral (cash or holdings)
             self.portfolio.validate_and_reserve(order, estimated_market_price=ref_price)
@@ -160,9 +163,11 @@ class OrderService:
 
     def get_portfolio(self, account_id: str) -> dict:
         """Retrieve user portfolio with current market prices applied."""
+        from app.core.config import settings
+        from app.core.companies import get_reference_price
         current_prices = {
-            sym: self.engine.get_market_summary(sym).get("last_price") or 0.0
-            for sym in ["INFY", "TCS", "RELIANCE", "HDFCBANK"]
+            sym: self.engine.get_market_summary(sym).get("last_price") or get_reference_price(sym)
+            for sym in settings.SUPPORTED_SYMBOLS
         }
         return self.portfolio.get_portfolio_summary(account_id, current_prices=current_prices)
 

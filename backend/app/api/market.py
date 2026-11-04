@@ -1,10 +1,64 @@
 """Market data and trade history API endpoints."""
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
+from app.core.companies import get_all_companies, get_company
 from app.schemas.trade import TradeResponse
 from app.services.order_service import trading_service
 
 router = APIRouter(tags=["Market Data"])
+
+
+@router.get("/companies")
+def list_trading_companies(
+    search: Optional[str] = Query(None, description="Search ticker symbol or company name"),
+    sector: Optional[str] = Query(None, description="Filter by industry sector"),
+):
+    """Retrieve all actively traded companies and their live market metrics."""
+    companies = get_all_companies()
+    
+    if sector and sector.lower() != "all":
+        sec_lower = sector.lower()
+        companies = [c for c in companies if sec_lower in c["sector"].lower() or sec_lower in c.get("category", "").lower()]
+        
+    if search:
+        q = search.strip().lower()
+        companies = [
+            c for c in companies
+            if q in c["symbol"].lower() or q in c["name"].lower() or q in c["sector"].lower()
+        ]
+        
+    result = []
+    for c in companies:
+        summary = trading_service.get_market_summary(c["symbol"])
+        result.append({
+            **c,
+            "last_price": summary.get("last_price") or c["reference_price"],
+            "best_bid": summary.get("best_bid"),
+            "best_ask": summary.get("best_ask"),
+            "spread": summary.get("spread"),
+            "total_volume": summary.get("total_volume", 0),
+        })
+    return result
+
+
+@router.get("/companies/{symbol}")
+def get_company_details(symbol: str):
+    """Retrieve full company profile and live market status for a specific symbol."""
+    comp = get_company(symbol)
+    if not comp:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Company with symbol '{symbol}' not found in active trading catalog."
+        )
+    summary = trading_service.get_market_summary(comp["symbol"])
+    return {
+        **comp,
+        "last_price": summary.get("last_price") or comp["reference_price"],
+        "best_bid": summary.get("best_bid"),
+        "best_ask": summary.get("best_ask"),
+        "spread": summary.get("spread"),
+        "total_volume": summary.get("total_volume", 0),
+    }
 
 
 @router.get("/orderbook/{symbol}")

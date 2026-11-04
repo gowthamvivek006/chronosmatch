@@ -104,11 +104,12 @@ class PortfolioService:
             positions = []
             total_holdings_value = 0.0
 
+            from app.core.companies import get_reference_price
             for sym in settings.SUPPORTED_SYMBOLS:
                 qty = acc.holdings.get(sym, 0)
                 locked = acc.locked_holdings.get(sym, 0)
                 avail = max(0, qty - locked)
-                px = prices.get(sym, 500.0)
+                px = prices.get(sym) or get_reference_price(sym)
                 mkt_val = round(qty * px, 2)
                 total_holdings_value += mkt_val
 

@@ -1,4 +1,5 @@
 """Application configuration settings."""
+from app.core.companies import ALL_SYMBOLS
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,7 @@ class Settings(BaseSettings):
     
     # Matching Engine Settings
     DEFAULT_SYMBOL: str = "INFY"
-    SUPPORTED_SYMBOLS: list[str] = ["INFY", "TCS", "RELIANCE", "HDFCBANK"]
+    SUPPORTED_SYMBOLS: list[str] = ALL_SYMBOLS
 
     model_config = SettingsConfigDict(case_sensitive=True, env_file=".env", extra="ignore")
 

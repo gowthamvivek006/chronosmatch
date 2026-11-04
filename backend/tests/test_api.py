@@ -129,3 +129,37 @@ class TestRestAPI:
         res = client.post("/orders", json=bad_payload)
         assert res.status_code == 400
         assert "insufficient cash" in res.json()["detail"]
+
+    def test_companies_endpoints(self):
+        # 1. Fetch all companies
+        res = client.get("/companies")
+        assert res.status_code == 200
+        companies = res.json()
+        assert len(companies) >= 50
+        assert any(c["symbol"] == "RELIANCE" for c in companies)
+        assert any(c["symbol"] == "TATAMOTORS" for c in companies)
+
+        # 2. Search companies
+        search_res = client.get("/companies?search=bank")
+        assert search_res.status_code == 200
+        banks = search_res.json()
+        assert any(c["symbol"] == "HDFCBANK" for c in banks)
+        assert any(c["symbol"] == "SBIN" for c in banks)
+
+        # 3. Filter by sector
+        sec_res = client.get("/companies?sector=Automobile")
+        assert sec_res.status_code == 200
+        autos = sec_res.json()
+        assert any(c["symbol"] == "MARUTI" for c in autos)
+
+        # 4. Get single company detail
+        tcs_res = client.get("/companies/TCS")
+        assert tcs_res.status_code == 200
+        tcs_data = tcs_res.json()
+        assert tcs_data["symbol"] == "TCS"
+        assert "Tata Consultancy Services" in tcs_data["name"]
+        assert tcs_data["reference_price"] == 4150.0
+
+        # 404 for unknown company
+        notfound_res = client.get("/companies/UNKNOWNXYZ")
+        assert notfound_res.status_code == 404
