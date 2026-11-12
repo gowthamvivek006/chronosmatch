@@ -811,8 +811,61 @@
     }
 
     /* ==========================================================================
-       AI COPILOT CHATBOT WIDGET
+       AI COPILOT CHATBOT WIDGET & EMBEDDED STYLES
        ========================================================================== */
+    .btn-ai-header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      border: 1px solid #3b82f6;
+      padding: 0.38rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.35);
+    }
+    .btn-ai-header:hover {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.55);
+    }
+    .ai-badge-pulse {
+      background: #059669;
+      color: #ecfdf5;
+      font-size: 0.62rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .col3-tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+    .col3-tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .col3-tab-btn.active {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
     .ai-chat-launcher {
       position: fixed;
       bottom: 1.5rem;
@@ -1187,6 +1240,13 @@
     </div>
 
     <div class="header-actions">
+      <!-- AI Assistant Button -->
+      <button type="button" class="btn-ai-header" onclick="toggleAiChat()" title="Open AI Trading Assistant Copilot">
+        <span style="font-size:1rem;">🤖</span>
+        <span>AI Copilot</span>
+        <span class="ai-badge-pulse">ONLINE</span>
+      </button>
+
       <button class="btn-seed" onclick="seedDemoLiquidity()" title="Seed resting bids and asks around the market price">⚡ Seed Liquidity</button>
 
       <div class="user-pill" id="userPill">
@@ -1380,13 +1440,18 @@
 
     <!-- Column 3: Recent Trades & Engine Telemetry -->
     <div style="display:flex; flex-direction:column; gap:1rem;">
-      <!-- Recent Trades Stream -->
-      <div class="panel" style="flex:1;">
+      <!-- Recent Trades & Embedded AI Assistant Panel -->
+      <div class="panel" style="flex:1; display:flex; flex-direction:column;">
         <div class="panel-header">
-          <span>RECENT TRADES</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">EXECUTED MATCHES</span>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <button type="button" class="col3-tab-btn active" id="tabColRecentTrades" onclick="switchCol3Tab('trades')">RECENT TRADES</button>
+            <button type="button" class="col3-tab-btn" id="tabColAiChat" onclick="switchCol3Tab('ai')">🤖 AI ASSISTANT</button>
+          </div>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="col3HeaderStatus">EXECUTED MATCHES</span>
         </div>
-        <div class="table-container" style="max-height: 380px;">
+
+        <!-- View 1: Recent Trades Stream -->
+        <div class="table-container" id="col3TradesView" style="max-height: 380px;">
           <table>
             <thead>
               <tr>
@@ -1399,6 +1464,27 @@
               <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No trades executed yet</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- View 2: Embedded AI Assistant Chatbot -->
+        <div id="col3AiView" style="display:none; flex:1; flex-direction:column; overflow:hidden; min-height:360px;">
+          <div class="ai-context-banner" style="background:rgba(15,23,42,0.8);">
+            <span>Context: <strong id="embeddedAiSymbol" style="color:#38bdf8;">INFY</strong></span>
+            <span style="color:#34d399; font-size:0.68rem; font-weight:600;">● Online Copilot</span>
+          </div>
+          <div class="ai-chat-messages" id="embeddedAiMessages" style="flex:1; max-height:270px; font-size:0.78rem;"></div>
+          <div class="ai-quick-replies" id="embeddedAiQuickReplies" style="padding:0.35rem 0.6rem;"></div>
+          <div class="ai-chat-input-row" style="padding:0.45rem 0.6rem;">
+            <input
+              type="text"
+              id="embeddedAiInput"
+              class="ai-chat-input"
+              placeholder="Ask AI Copilot (e.g. 'Analyze INFY', 'Buy 20 TCS')..."
+              onkeydown="if(event.key === 'Enter') sendEmbeddedAiMessage()"
+              style="font-size:0.78rem; padding:0.4rem 0.6rem;"
+            />
+            <button class="ai-send-btn" onclick="sendEmbeddedAiMessage()" style="width:30px; height:30px; font-size:0.85rem;" title="Send">➤</button>
+          </div>
         </div>
       </div>
 
@@ -2089,10 +2175,47 @@
     }
 
     // ==========================================================================
-    // AI COPILOT CHATBOT INTERACTIONS
+    // AI COPILOT CHATBOT INTERACTIONS (EMBEDDED + FLOATING POPUP)
     // ==========================================================================
     let aiChatHistory = [];
     let isAiChatOpen = false;
+    let currentCol3Tab = 'trades';
+
+    function switchCol3Tab(tab) {
+      currentCol3Tab = tab;
+      const tradesView = document.getElementById("col3TradesView");
+      const aiView = document.getElementById("col3AiView");
+      const btnTrades = document.getElementById("tabColRecentTrades");
+      const btnAi = document.getElementById("tabColAiChat");
+      const statusText = document.getElementById("col3HeaderStatus");
+
+      if (tab === 'trades') {
+        tradesView.style.display = 'block';
+        aiView.style.display = 'none';
+        btnTrades.classList.add('active');
+        btnAi.classList.remove('active');
+        statusText.innerText = 'EXECUTED MATCHES';
+      } else {
+        tradesView.style.display = 'none';
+        aiView.style.display = 'flex';
+        btnTrades.classList.remove('active');
+        btnAi.classList.add('active');
+        statusText.innerText = 'AI COPILOT ONLINE';
+        updateAiBannerContext();
+        if (aiChatHistory.length === 0) {
+          sendInitialAiGreeting();
+        }
+        setTimeout(() => document.getElementById("embeddedAiInput")?.focus(), 50);
+      }
+    }
+
+    function openAiChat() {
+      // Open both the embedded view and floating window
+      switchCol3Tab('ai');
+      if (!isAiChatOpen) {
+        toggleAiChat();
+      }
+    }
 
     function toggleAiChat() {
       isAiChatOpen = !isAiChatOpen;
@@ -2103,7 +2226,7 @@
         if (aiChatHistory.length === 0) {
           sendInitialAiGreeting();
         }
-        setTimeout(() => document.getElementById("aiChatInput").focus(), 100);
+        setTimeout(() => document.getElementById("aiChatInput")?.focus(), 100);
       }
     }
 
@@ -2111,7 +2234,10 @@
       const bannerSym = document.getElementById("aiBannerSymbol");
       const bannerPrice = document.getElementById("aiBannerPrice");
       const bannerTrader = document.getElementById("aiBannerTrader");
+      const embSym = document.getElementById("embeddedAiSymbol");
+
       if (bannerSym) bannerSym.innerText = currentSymbol;
+      if (embSym) embSym.innerText = `${currentSymbol} (${currentCompany?.name || 'Asset'})`;
       if (bannerPrice && currentCompany) {
         const px = currentCompany.last_price || currentCompany.reference_price || 500;
         bannerPrice.innerText = `₹${px.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
@@ -2145,17 +2271,18 @@ How can I help you today?`;
     function clearAiChat() {
       aiChatHistory = [];
       const msgBox = document.getElementById("aiChatMessages");
+      const embBox = document.getElementById("embeddedAiMessages");
       if (msgBox) msgBox.innerHTML = "";
+      if (embBox) embBox.innerHTML = "";
       sendInitialAiGreeting();
       showNotification("AI chat history cleared.", "info");
     }
 
     function appendAiMessage(role, text, actions = [], quickReplies = []) {
-      const msgBox = document.getElementById("aiChatMessages");
-      if (!msgBox) return;
-
-      const div = document.createElement("div");
-      div.className = `ai-msg ${role}`;
+      const targetBoxes = [
+        document.getElementById("aiChatMessages"),
+        document.getElementById("embeddedAiMessages")
+      ].filter(Boolean);
 
       // Convert Markdown formatting to HTML (bold, code, lists)
       let formatted = text
@@ -2167,61 +2294,85 @@ How can I help you today?`;
         .replace(/\n\n/g, '<p style="margin:0.4rem 0;"></p>')
         .replace(/\n/g, '<br>');
 
-      div.innerHTML = formatted;
+      targetBoxes.forEach(msgBox => {
+        const div = document.createElement("div");
+        div.className = `ai-msg ${role}`;
+        div.innerHTML = formatted;
 
-      // Render interactive action buttons
-      if (actions && actions.length > 0) {
-        const actionsDiv = document.createElement("div");
-        actionsDiv.className = "ai-actions-bar";
-        actions.forEach(act => {
-          const btn = document.createElement("button");
-          btn.className = "ai-action-btn";
-          btn.innerText = act.label;
-          btn.onclick = () => executeAiAction(act);
-          actionsDiv.appendChild(btn);
-        });
-        div.appendChild(actionsDiv);
-      }
+        // Render interactive action buttons
+        if (actions && actions.length > 0) {
+          const actionsDiv = document.createElement("div");
+          actionsDiv.className = "ai-actions-bar";
+          actions.forEach(act => {
+            const btn = document.createElement("button");
+            btn.className = "ai-action-btn";
+            btn.innerText = act.label;
+            btn.onclick = () => executeAiAction(act);
+            actionsDiv.appendChild(btn);
+          });
+          div.appendChild(actionsDiv);
+        }
 
-      msgBox.appendChild(div);
-      msgBox.scrollTop = msgBox.scrollHeight;
+        msgBox.appendChild(div);
+        msgBox.scrollTop = msgBox.scrollHeight;
+      });
 
-      // Update quick replies carousel
+      // Update quick replies carousel across both containers
       if (quickReplies && quickReplies.length > 0) {
         updateAiQuickReplies(quickReplies);
       }
     }
 
     function updateAiQuickReplies(replies) {
-      const container = document.getElementById("aiQuickReplies");
-      if (!container) return;
-      container.innerHTML = replies.map(r => `
-        <div class="ai-quick-chip" onclick="quickAskAi('${r.replace(/'/g, "\\'")}')">${r}</div>
-      `).join("");
+      const containers = [
+        document.getElementById("aiQuickReplies"),
+        document.getElementById("embeddedAiQuickReplies")
+      ].filter(Boolean);
+
+      containers.forEach(container => {
+        container.innerHTML = replies.map(r => `
+          <div class="ai-quick-chip" onclick="quickAskAi('${r.replace(/'/g, "\\'")}')">${r}</div>
+        `).join("");
+      });
     }
 
     function quickAskAi(text) {
-      document.getElementById("aiChatInput").value = text;
-      sendAiMessage();
+      sendAiMessage(text);
     }
 
-    async function sendAiMessage() {
-      const input = document.getElementById("aiChatInput");
-      const text = input.value.trim();
+    function sendEmbeddedAiMessage() {
+      const input = document.getElementById("embeddedAiInput");
+      const text = input?.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendAiMessage(text);
+    }
+
+    async function sendAiMessage(customText = null) {
+      const popupInput = document.getElementById("aiChatInput");
+      const text = customText || popupInput?.value.trim();
       if (!text) return;
 
-      input.value = "";
+      if (popupInput) popupInput.value = "";
+      const embInput = document.getElementById("embeddedAiInput");
+      if (embInput) embInput.value = "";
+
       appendAiMessage("user", text);
       aiChatHistory.push({ role: "user", content: text });
 
-      // Typing placeholder
-      const msgBox = document.getElementById("aiChatMessages");
-      const typingDiv = document.createElement("div");
-      typingDiv.className = "ai-msg assistant";
-      typingDiv.id = "aiTypingIndicator";
-      typingDiv.innerHTML = '<span style="color:var(--text-muted);">Thinking... ⚡</span>';
-      msgBox.appendChild(typingDiv);
-      msgBox.scrollTop = msgBox.scrollHeight;
+      // Typing placeholders across both message containers
+      const targetBoxes = [
+        document.getElementById("aiChatMessages"),
+        document.getElementById("embeddedAiMessages")
+      ].filter(Boolean);
+
+      targetBoxes.forEach(box => {
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "ai-msg assistant ai-typing-indicator";
+        typingDiv.innerHTML = '<span style="color:var(--text-muted);">Thinking... ⚡</span>';
+        box.appendChild(typingDiv);
+        box.scrollTop = box.scrollHeight;
+      });
 
       const user = document.getElementById("userSelector")?.value || "trader_alice";
 
@@ -2237,8 +2388,7 @@ How can I help you today?`;
           })
         });
 
-        const typing = document.getElementById("aiTypingIndicator");
-        if (typing) typing.remove();
+        document.querySelectorAll(".ai-typing-indicator").forEach(el => el.remove());
 
         if (!res.ok) {
           appendAiMessage("assistant", "⚠️ Sorry, I encountered an error processing your query. Please try again.");
@@ -2249,8 +2399,7 @@ How can I help you today?`;
         aiChatHistory.push({ role: "assistant", content: data.reply });
         appendAiMessage("assistant", data.reply, data.suggested_actions, data.quick_replies);
       } catch (e) {
-        const typing = document.getElementById("aiTypingIndicator");
-        if (typing) typing.remove();
+        document.querySelectorAll(".ai-typing-indicator").forEach(el => el.remove());
         appendAiMessage("assistant", `⚠️ Network error: ${e.message}`);
       }
     }
