@@ -444,6 +444,432 @@ COMPANIES_DATA: List[Dict] = [
         "reference_price": 1650.00,
         "description": "Top 3 mobile service provider globally across India, South Asia, and Africa."
     },
+
+    # Additional Technology & Software Leaders
+    {
+        "symbol": "LTIM",
+        "name": "LTIMindtree Ltd",
+        "sector": "Information Technology",
+        "category": "NIFTY 50",
+        "reference_price": 5900.00,
+        "description": "Global technology consulting and digital solutions enterprise."
+    },
+    {
+        "symbol": "PERSISTENT",
+        "name": "Persistent Systems Ltd",
+        "sector": "Information Technology",
+        "category": "NIFTY Next 50",
+        "reference_price": 5200.00,
+        "description": "Digital engineering and enterprise modernization software specialist."
+    },
+    {
+        "symbol": "COFORGE",
+        "name": "Coforge Ltd",
+        "sector": "Information Technology",
+        "category": "NIFTY Next 50",
+        "reference_price": 7800.00,
+        "description": "Domain-focused IT solutions provider in insurance, travel, and banking."
+    },
+    {
+        "symbol": "MPHASIS",
+        "name": "Mphasis Ltd",
+        "sector": "Information Technology",
+        "category": "NIFTY Next 50",
+        "reference_price": 2900.00,
+        "description": "Next-generation cloud and cognitive software engineering services."
+    },
+    {
+        "symbol": "KPITTECH",
+        "name": "KPIT Technologies Ltd",
+        "sector": "Information Technology",
+        "category": "NIFTY Next 50",
+        "reference_price": 1700.00,
+        "description": "Global software partner pioneering autonomous driving and electric mobility."
+    },
+    {
+        "symbol": "OFSS",
+        "name": "Oracle Financial Services Software",
+        "sector": "Information Technology",
+        "category": "NIFTY Next 50",
+        "reference_price": 11400.00,
+        "description": "World-class core banking and financial technology solutions."
+    },
+
+    # Additional Banking & Financial Institutions
+    {
+        "symbol": "PNB",
+        "name": "Punjab National Bank",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 105.00,
+        "description": "Second largest public sector bank in India with expansive nationwide branch network."
+    },
+    {
+        "symbol": "BANKBARODA",
+        "name": "Bank of Baroda",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 250.00,
+        "description": "Leading Indian international public sector banking corporation."
+    },
+    {
+        "symbol": "CANBK",
+        "name": "Canara Bank",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 102.00,
+        "description": "Prominent state-owned commercial bank delivering digital and retail banking."
+    },
+    {
+        "symbol": "IDFCFIRSTB",
+        "name": "IDFC FIRST Bank Ltd",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 72.00,
+        "description": "Fast-growing universal private bank renowned for customer-first retail loans."
+    },
+    {
+        "symbol": "FEDERALBNK",
+        "name": "Federal Bank Ltd",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 205.00,
+        "description": "Pioneering private commercial bank with high NRI remittance presence."
+    },
+    {
+        "symbol": "CHOLAFIN",
+        "name": "Cholamandalam Investment & Finance",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 1280.00,
+        "description": "Premier non-banking vehicle financing and home equity loan provider."
+    },
+    {
+        "symbol": "MUTHOOTFIN",
+        "name": "Muthoot Finance Ltd",
+        "sector": "Banking & Financials",
+        "category": "NIFTY Next 50",
+        "reference_price": 1950.00,
+        "description": "Largest gold financing non-banking financial company in India."
+    },
+    {
+        "symbol": "PAYTM",
+        "name": "One97 Communications Ltd",
+        "sector": "Consumer Tech",
+        "category": "NIFTY Next 50",
+        "reference_price": 820.00,
+        "description": "India's pioneer in mobile QR payments, soundboxes, and digital commerce."
+    },
+
+    # Additional Power, Renewable Energy & Gas
+    {
+        "symbol": "TATAPOWER",
+        "name": "Tata Power Company Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 430.00,
+        "description": "Integrated power generation and green EV charging ecosystem provider."
+    },
+    {
+        "symbol": "ADANIGREEN",
+        "name": "Adani Green Energy Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 1650.00,
+        "description": "Largest renewable energy company in India operating mega solar and wind parks."
+    },
+    {
+        "symbol": "ADANIPOWER",
+        "name": "Adani Power Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 610.00,
+        "description": "Largest private thermal power producer in India."
+    },
+    {
+        "symbol": "IOC",
+        "name": "Indian Oil Corporation Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 140.00,
+        "description": "Largest national oil company and refining Maharatna."
+    },
+    {
+        "symbol": "GAIL",
+        "name": "GAIL India Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 200.00,
+        "description": "India's principal natural gas transmission and petrochemical enterprise."
+    },
+    {
+        "symbol": "NHPC",
+        "name": "NHPC Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 90.00,
+        "description": "Premier hydroelectric power development public undertaking."
+    },
+    {
+        "symbol": "SJVN",
+        "name": "SJVN Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 115.00,
+        "description": "Leading hydroelectric and solar power joint venture enterprise."
+    },
+    {
+        "symbol": "SUZLON",
+        "name": "Suzlon Energy Ltd",
+        "sector": "Energy & Utilities",
+        "category": "NIFTY Next 50",
+        "reference_price": 65.00,
+        "description": "Market leader in wind turbine manufacturing and renewable EPC."
+    },
+
+    # Additional Automobile & Mobility
+    {
+        "symbol": "TVSMOTOR",
+        "name": "TVS Motor Company Ltd",
+        "sector": "Automobile",
+        "category": "NIFTY Next 50",
+        "reference_price": 2450.00,
+        "description": "Internationally acclaimed two- and three-wheeler manufacturer and EV innovator."
+    },
+    {
+        "symbol": "MOTHERSON",
+        "name": "Samvardhana Motherson International",
+        "sector": "Automobile",
+        "category": "NIFTY Next 50",
+        "reference_price": 165.00,
+        "description": "Top-tier global automotive component supplier for wiring harnesses and mirrors."
+    },
+    {
+        "symbol": "BHARATFORG",
+        "name": "Bharat Forge Ltd",
+        "sector": "Automobile",
+        "category": "NIFTY Next 50",
+        "reference_price": 1400.00,
+        "description": "Global leader in high-precision automotive forging, aerospace, and defense artillery."
+    },
+    {
+        "symbol": "BOSCHLTD",
+        "name": "Bosch Ltd",
+        "sector": "Automobile",
+        "category": "NIFTY Next 50",
+        "reference_price": 34000.00,
+        "description": "Pioneering technology provider in automotive powertrains, safety, and IoT."
+    },
+    {
+        "symbol": "MRF",
+        "name": "MRF Ltd",
+        "sector": "Automobile",
+        "category": "NIFTY Next 50",
+        "reference_price": 132000.00,
+        "description": "India's highest value stock and premier tire manufacturing giant."
+    },
+
+    # Additional FMCG, Retail & Consumer Tech
+    {
+        "symbol": "DMART",
+        "name": "Avenue Supermarts Ltd",
+        "sector": "Retail & Lifestyle",
+        "category": "NIFTY Next 50",
+        "reference_price": 3950.00,
+        "description": "Operator of DMart, India's most profitable supermarket and discount chain."
+    },
+    {
+        "symbol": "VBL",
+        "name": "Varun Beverages Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 590.00,
+        "description": "Key global franchisee of PepsiCo producing carbonated soft drinks and juices."
+    },
+    {
+        "symbol": "DABUR",
+        "name": "Dabur India Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 520.00,
+        "description": "World's largest Ayurvedic and natural healthcare company."
+    },
+    {
+        "symbol": "MARICO",
+        "name": "Marico Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 640.00,
+        "description": "Leading consumer goods company behind Parachute and Saffola."
+    },
+    {
+        "symbol": "GODREJCP",
+        "name": "Godrej Consumer Products Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 1250.00,
+        "description": "Major personal care, home care, and household insecticide enterprise."
+    },
+    {
+        "symbol": "COLPAL",
+        "name": "Colgate-Palmolive (India) Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 3200.00,
+        "description": "Household brand leader in oral care toothpaste and hygiene products."
+    },
+    {
+        "symbol": "PIDILITIND",
+        "name": "Pidilite Industries Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 3050.00,
+        "description": "India's undisputed market leader in consumer adhesives (Fevicol) and sealants."
+    },
+    {
+        "symbol": "HAVELLS",
+        "name": "Havells India Ltd",
+        "sector": "Consumer Goods & FMCG",
+        "category": "NIFTY Next 50",
+        "reference_price": 1750.00,
+        "description": "Premier fast-moving electrical goods (FMEG) and Lloyd appliances maker."
+    },
+    {
+        "symbol": "SWIGGY",
+        "name": "Swiggy Ltd",
+        "sector": "Consumer Tech",
+        "category": "NIFTY Next 50",
+        "reference_price": 480.00,
+        "description": "Consumer technology leader in on-demand food delivery and Instamart quick commerce."
+    },
+
+    # Additional Metals & Mining
+    {
+        "symbol": "VEDL",
+        "name": "Vedanta Ltd",
+        "sector": "Metals & Mining",
+        "category": "NIFTY Next 50",
+        "reference_price": 480.00,
+        "description": "Diversified natural resources conglomerate across zinc, lead, silver, and aluminium."
+    },
+    {
+        "symbol": "NMDC",
+        "name": "NMDC Ltd",
+        "sector": "Metals & Mining",
+        "category": "NIFTY Next 50",
+        "reference_price": 220.00,
+        "description": "India's single largest iron ore producer and mineral explorer."
+    },
+    {
+        "symbol": "NATIONALUM",
+        "name": "National Aluminium Co Ltd",
+        "sector": "Metals & Mining",
+        "category": "NIFTY Next 50",
+        "reference_price": 230.00,
+        "description": "Navratna PSU operating low-cost bauxite-alumina-aluminium complexes."
+    },
+
+    # Additional Pharmaceuticals & Healthcare
+    {
+        "symbol": "LUPIN",
+        "name": "Lupin Ltd",
+        "sector": "Healthcare & Pharma",
+        "category": "NIFTY Next 50",
+        "reference_price": 2100.00,
+        "description": "Global pharmaceutical company with deep strengths in respiratory and anti-infectives."
+    },
+    {
+        "symbol": "TORNTPHARM",
+        "name": "Torrent Pharmaceuticals Ltd",
+        "sector": "Healthcare & Pharma",
+        "category": "NIFTY Next 50",
+        "reference_price": 3300.00,
+        "description": "Specialty pharmaceutical leader in cardiovascular, CNS, and gastrointestinal therapeutics."
+    },
+    {
+        "symbol": "AUROPHARMA",
+        "name": "Aurobindo Pharma Ltd",
+        "sector": "Healthcare & Pharma",
+        "category": "NIFTY Next 50",
+        "reference_price": 1260.00,
+        "description": "Major international generic formulation and active pharmaceutical ingredient producer."
+    },
+    {
+        "symbol": "MANKIND",
+        "name": "Mankind Pharma Ltd",
+        "sector": "Healthcare & Pharma",
+        "category": "NIFTY Next 50",
+        "reference_price": 2600.00,
+        "description": "Fourth largest domestic formulation manufacturer with prominent OTC brands."
+    },
+    {
+        "symbol": "BIOCON",
+        "name": "Biocon Ltd",
+        "sector": "Healthcare & Pharma",
+        "category": "NIFTY Next 50",
+        "reference_price": 330.00,
+        "description": "Global biopharmaceutical champion advancing affordable insulins and biosimilars."
+    },
+
+    # Real Estate, Infrastructure & Rail Engineering
+    {
+        "symbol": "DLF",
+        "name": "DLF Ltd",
+        "sector": "Infrastructure & Engineering",
+        "category": "NIFTY Next 50",
+        "reference_price": 840.00,
+        "description": "India's premier real estate developer with blue-chip office and residential portfolios."
+    },
+    {
+        "symbol": "GODREJPROP",
+        "name": "Godrej Properties Ltd",
+        "sector": "Infrastructure & Engineering",
+        "category": "NIFTY Next 50",
+        "reference_price": 2900.00,
+        "description": "Leading residential property developer with pan-India metropolitan developments."
+    },
+    {
+        "symbol": "IRFC",
+        "name": "Indian Railway Finance Corporation",
+        "sector": "Infrastructure & Engineering",
+        "category": "NIFTY Next 50",
+        "reference_price": 150.00,
+        "description": "Dedicated market borrowing arm for Indian Railways rolling stock and infra assets."
+    },
+    {
+        "symbol": "RVNL",
+        "name": "Rail Vikas Nigam Ltd",
+        "sector": "Infrastructure & Engineering",
+        "category": "NIFTY Next 50",
+        "reference_price": 440.00,
+        "description": "Major project development and rail connectivity engineering undertaking."
+    },
+
+    # Defense & Maritime
+    {
+        "symbol": "MAZDOCK",
+        "name": "Mazagon Dock Shipbuilders Ltd",
+        "sector": "Defense & Aerospace",
+        "category": "NIFTY Next 50",
+        "reference_price": 4200.00,
+        "description": "India's premier warship and submarine builder for the Indian Navy."
+    },
+    {
+        "symbol": "COCHINSHIP",
+        "name": "Cochin Shipyard Ltd",
+        "sector": "Defense & Aerospace",
+        "category": "NIFTY Next 50",
+        "reference_price": 1550.00,
+        "description": "Builder of INS Vikrant, India's first indigenous aircraft carrier."
+    },
+    {
+        "symbol": "BHEL",
+        "name": "Bharat Heavy Electricals Ltd",
+        "sector": "Defense & Aerospace",
+        "category": "NIFTY Next 50",
+        "reference_price": 240.00,
+        "description": "Maharatna heavy power engineering and naval gun mount manufacturer."
+    },
 ]
 
 COMPANIES_BY_SYMBOL: Dict[str, Dict] = {c["symbol"]: c for c in COMPANIES_DATA}
