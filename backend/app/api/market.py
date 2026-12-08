@@ -67,6 +67,30 @@ def get_orderbook(symbol: str):
     return trading_service.get_order_book(symbol)
 
 
+@router.post("/orderbook/{symbol}/seed")
+def seed_symbol_orderbook(
+    symbol: str,
+    levels: int = Query(5, ge=1, le=10, description="Number of bid and ask price tiers to generate"),
+    force: bool = Query(False, description="Whether to add more liquidity even if book is populated"),
+):
+    """Seed realistic market maker resting liquidity for a specific symbol to populate the Level 2 order book."""
+    return trading_service.seed_liquidity(symbol, levels=levels, force=force)
+
+
+@router.post("/orderbook/seed-all")
+def seed_all_orderbooks(
+    symbols: Optional[str] = Query(None, description="Comma-separated list of symbols (default: flagship 6)"),
+    levels: int = Query(5, ge=1, le=10),
+):
+    """Seed resting liquidity across multiple active trading symbols simultaneously."""
+    from app.core.config import settings
+    target_symbols = [s.strip().upper() for s in symbols.split(",")] if symbols else ["INFY", "TCS", "RELIANCE", "HDFCBANK", "ICICIBANK", "TATAMOTORS"]
+    results = {}
+    for sym in target_symbols:
+        results[sym] = trading_service.seed_liquidity(sym, levels=levels)
+    return {"status": "success", "seeded": results}
+
+
 @router.get("/market/{symbol}")
 def get_market_summary(symbol: str):
     """Retrieve market summary including best bid, best ask, last price, and volume."""

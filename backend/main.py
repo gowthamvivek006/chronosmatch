@@ -25,6 +25,13 @@ init_db()
 async def lifespan(app: FastAPI):
     """Application startup and shutdown events."""
     logger.info("ChronosMatch startup: SQLite tables verified.")
+    # Auto-seed initial resting liquidity for flagship tickers so order books are populated on launch
+    flagship_symbols = ["INFY", "TCS", "RELIANCE", "HDFCBANK", "ICICIBANK", "TATAMOTORS"]
+    for sym in flagship_symbols:
+        try:
+            trading_service.seed_liquidity(sym, levels=5)
+        except Exception as e:
+            logger.warning("Auto-seed initial liquidity for %s failed: %s", sym, e)
     yield
     logger.info("ChronosMatch shutdown complete.")
 
@@ -46,6 +53,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Static frontend directory resolution
+frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 
 
 @app.get("/", tags=["Root"])
@@ -82,7 +93,6 @@ def health_check():
 
 
 # Static frontend dashboard mounting
-frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 if os.path.exists(frontend_path):
     app.mount("/static", StaticFiles(directory=frontend_path), name="static")
 

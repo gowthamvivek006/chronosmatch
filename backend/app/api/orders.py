@@ -24,10 +24,11 @@ def place_order(payload: OrderCreate, db: Session = Depends(get_db)):
 @router.get("/orders", response_model=List[OrderResponse])
 def get_orders(
     symbol: Optional[str] = Query(None, description="Optional symbol filter"),
+    trader_id: Optional[str] = Query(None, description="Optional trader account ID filter"),
     limit: int = Query(50, ge=1, le=500, description="Max orders to return"),
 ):
     """List recent and active orders."""
-    orders = trading_service.get_orders(symbol=symbol, limit=limit)
+    orders = trading_service.get_orders(symbol=symbol, trader_id=trader_id, limit=limit)
     return [
         OrderResponse(
             order_id=o.order_id,

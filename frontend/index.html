@@ -627,12 +627,57 @@
     .btn-submit:active { transform: scale(0.98); }
 
     /* Order Book Display */
+    .book-analytics-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      background: rgba(15, 23, 42, 0.75);
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+    .book-analytics-metrics {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .book-metric-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-muted);
+    }
+    .book-metric-pill strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .pressure-bar-track {
+      height: 5px;
+      width: 100%;
+      background: rgba(239, 68, 68, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .pressure-bar-bid {
+      background: linear-gradient(90deg, #059669, #10b981);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .pressure-bar-ask {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
     .orderbook-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
       flex: 1;
       overflow-y: auto;
-      min-height: 250px;
+      min-height: 260px;
     }
     .book-column {
       display: flex;
@@ -640,35 +685,80 @@
     }
     .book-col-header {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.7rem;
+      grid-template-columns: 0.85fr 0.9fr 1fr;
+      padding: 0.42rem 0.8rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       text-transform: uppercase;
       border-bottom: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+    .book-col-header.ask-hdr {
+      grid-template-columns: 1fr 0.9fr 0.85fr;
     }
     .book-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 0.35rem 0.8rem;
+      grid-template-columns: 0.85fr 0.9fr 1fr;
+      padding: 0.38rem 0.8rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       position: relative;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+      transition: background 0.12s ease;
+    }
+    .book-row.ask-row {
+      grid-template-columns: 1fr 0.9fr 0.85fr;
+    }
+    .book-row:hover {
+      background: rgba(56, 189, 248, 0.12);
     }
     .depth-bar {
       position: absolute;
       top: 0; bottom: 0;
       z-index: 1;
-      opacity: 0.35;
+      opacity: 0.26;
       pointer-events: none;
+      transition: width 0.2s ease;
     }
     .depth-bar.bid { right: 0; background: var(--bid-green); }
     .depth-bar.ask { left: 0; background: var(--ask-red); }
-    .book-val { position: relative; z-index: 2; }
-    .price-bid { color: var(--bid-green); font-weight: 600; }
-    .price-ask { color: var(--ask-red); font-weight: 600; }
+    .book-val { position: relative; z-index: 2; white-space: nowrap; }
+    .book-cumul { color: #64748b; font-size: 0.74rem; }
+    .book-cnt { font-size: 0.65rem; color: #94a3b8; margin-left: 4px; opacity: 0.8; }
+    .price-bid { color: var(--bid-green); font-weight: 700; }
+    .price-ask { color: var(--ask-red); font-weight: 700; }
     .qty-right { text-align: right; color: #cbd5e1; }
+    .book-empty-state {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      min-height: 260px;
+    }
+    .btn-book-seed {
+      background: linear-gradient(135deg, #047857, #059669);
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-book-seed:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
 
     /* Tables (Recent Trades & Orders) */
     .table-container {
@@ -1381,15 +1471,45 @@
     <div style="display:flex; flex-direction:column; gap:1rem;">
       <div class="panel" style="flex:1;">
         <div class="panel-header">
-          <span>ORDER BOOK</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">LEVEL 2 DEPTH</span>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span>ORDER BOOK</span>
+            <span id="orderBookSymbolTag" class="brand-tag" style="font-size:0.65rem;">INFY</span>
+          </div>
+          <span style="font-size:0.72rem; color:var(--text-muted);">LEVEL 2 DEPTH · CLICK ROW TO TRADE</span>
         </div>
 
-        <div class="orderbook-split">
+        <!-- Live Spread & Market Pressure Strip -->
+        <div class="book-analytics-bar">
+          <div class="book-analytics-metrics">
+            <div class="book-metric-pill">
+              <span>Bids:</span>
+              <strong id="bookBidRatio" style="color:var(--bid-green);">50%</strong>
+              <span id="bookTotalBids">(0 sh)</span>
+            </div>
+            <div class="book-metric-pill">
+              <span>Mid:</span>
+              <strong id="bookMidPrice" style="color:#38bdf8;">₹--</strong>
+              <span>| Spread:</span>
+              <strong id="bookSpreadDetail">₹--</strong>
+            </div>
+            <div class="book-metric-pill">
+              <span>Asks:</span>
+              <strong id="bookAskRatio" style="color:var(--ask-red);">50%</strong>
+              <span id="bookTotalAsks">(0 sh)</span>
+            </div>
+          </div>
+          <div class="pressure-bar-track" title="Bid vs Ask Volume Imbalance">
+            <div class="pressure-bar-bid" id="pressureBarBid" style="width:50%;"></div>
+            <div class="pressure-bar-ask" id="pressureBarAsk" style="width:50%;"></div>
+          </div>
+        </div>
+
+        <div class="orderbook-split" id="orderBookSplit">
           <!-- Bids Side -->
           <div class="book-column" style="border-right:1px solid var(--border);">
             <div class="book-col-header">
-              <span>Qty</span>
+              <span>Total</span>
+              <span style="text-align:right;">Qty</span>
               <span style="text-align:right;">Bid (₹)</span>
             </div>
             <div id="bidsContainer"></div>
@@ -1397,12 +1517,21 @@
 
           <!-- Asks Side -->
           <div class="book-column">
-            <div class="book-col-header">
+            <div class="book-col-header ask-hdr">
               <span>Ask (₹)</span>
               <span style="text-align:right;">Qty</span>
+              <span style="text-align:right;">Total</span>
             </div>
             <div id="asksContainer"></div>
           </div>
+        </div>
+
+        <!-- Empty Order Book Prompt -->
+        <div class="book-empty-state" id="orderBookEmpty">
+          <div style="font-size:1.8rem;">📊</div>
+          <div style="font-weight:600; color:#e2e8f0;">Order Book Empty for <span id="emptyBookSymbol">INFY</span></div>
+          <div style="font-size:0.78rem; max-width:340px;">No resting buy or sell limit orders are currently queued. Generate simulated Level 2 market-maker depth or submit a LIMIT order.</div>
+          <button type="button" class="btn-book-seed" onclick="seedDemoLiquidity()">⚡ Auto-Generate Market Liquidity</button>
         </div>
       </div>
 
@@ -1651,6 +1780,7 @@
 
     function switchAccountSelector() {
       updatePortfolio();
+      refreshOrders();
     }
 
     // ==========================================================================
@@ -1795,6 +1925,8 @@
     function updateCompanyUI(comp) {
       if (!comp) return;
       document.getElementById("tickSymbol").innerText = comp.symbol;
+      document.getElementById("orderBookSymbolTag").innerText = comp.symbol;
+      document.getElementById("emptyBookSymbol").innerText = comp.symbol;
       document.getElementById("tickCategory").innerText = comp.category || "NIFTY 50";
       document.getElementById("tickCompanyName").innerText = `${comp.name} · ${comp.sector}`;
       document.getElementById("orderPanelCompanyInfo").innerText = `${comp.name} (${comp.symbol})`;
@@ -1807,7 +1939,7 @@
       updateAiBannerContext();
     }
 
-    function setSymbol(sym) {
+    async function setSymbol(sym) {
       currentSymbol = sym;
       currentCompany = companiesCatalog.find(c => c.symbol === sym) || {
         symbol: sym,
@@ -1824,9 +1956,23 @@
 
       updateCompanyUI(currentCompany);
 
+      // Auto-populate empty order book when opening a new symbol so Level 2 depth is immediately usable
+      try {
+        const checkRes = await fetch(`${API_BASE}/orderbook/${sym}`);
+        if (checkRes.ok) {
+          const checkBook = await checkRes.json();
+          if ((!checkBook.bids || checkBook.bids.length === 0) && (!checkBook.asks || checkBook.asks.length === 0)) {
+            await fetch(`${API_BASE}/orderbook/${sym}/seed?levels=5`, { method: "POST" });
+          }
+        }
+      } catch (e) {
+        console.warn("Auto-seed check skipped:", e);
+      }
+
       refreshMarket();
       refreshOrderBook();
       refreshTrades();
+      refreshOrders();
       updatePortfolio();
     }
 
@@ -1879,40 +2025,103 @@
       }
     }
 
+    function prefillFromBook(side, price, qty) {
+      setSide(side);
+      setType("LIMIT");
+      document.getElementById("inputPrice").value = parseFloat(price).toFixed(2);
+      document.getElementById("inputQuantity").value = qty;
+      showNotification(`Pre-filled ${side} LIMIT: ${qty} ${currentSymbol} @ ₹${parseFloat(price).toFixed(2)}`, "info");
+    }
+
     async function refreshOrderBook() {
       try {
         const res = await fetch(`${API_BASE}/orderbook/${currentSymbol}`);
         if (!res.ok) return;
         const book = await res.json();
 
-        // Render Bids
+        const bids = book.bids || [];
+        const asks = book.asks || [];
+        const totalBids = book.total_bid_volume || 0;
+        const totalAsks = book.total_ask_volume || 0;
+        const totalVol = totalBids + totalAsks;
+
+        // Analytics & Market Pressure
+        const bidPct = totalVol > 0 ? Math.round((totalBids / totalVol) * 100) : 50;
+        const askPct = 100 - bidPct;
+        document.getElementById("bookBidRatio").innerText = `${bidPct}%`;
+        document.getElementById("bookAskRatio").innerText = `${askPct}%`;
+        document.getElementById("bookTotalBids").innerText = `(${totalBids.toLocaleString()} sh)`;
+        document.getElementById("bookTotalAsks").innerText = `(${totalAsks.toLocaleString()} sh)`;
+        document.getElementById("pressureBarBid").style.width = `${bidPct}%`;
+        document.getElementById("pressureBarAsk").style.width = `${askPct}%`;
+
+        if (book.best_bid && book.best_ask) {
+          const mid = (book.best_bid + book.best_ask) / 2;
+          const spreadPct = mid > 0 ? ((book.spread / mid) * 100).toFixed(2) : "0.00";
+          document.getElementById("bookMidPrice").innerText = `₹${mid.toFixed(2)}`;
+          document.getElementById("bookSpreadDetail").innerText = `₹${book.spread.toFixed(2)} (${spreadPct}%)`;
+        } else {
+          document.getElementById("bookMidPrice").innerText = "₹--";
+          document.getElementById("bookSpreadDetail").innerText = "₹--";
+        }
+
+        const splitEl = document.getElementById("orderBookSplit");
+        const emptyEl = document.getElementById("orderBookEmpty");
+        if (bids.length === 0 && asks.length === 0) {
+          splitEl.style.display = "none";
+          emptyEl.style.display = "flex";
+          return;
+        }
+        splitEl.style.display = "grid";
+        emptyEl.style.display = "none";
+
+        // Compute cumulative depth for visual bars
+        let bidCumul = 0;
+        const bidsWithCumul = bids.map(b => {
+          bidCumul += b.quantity;
+          return { ...b, cumul: bidCumul };
+        });
+        const maxBidCumul = Math.max(bidCumul, 1);
+
         const bidsDiv = document.getElementById("bidsContainer");
         bidsDiv.innerHTML = "";
-        const maxBidQty = Math.max(...(book.bids.map(b => b.quantity)), 100);
-        book.bids.forEach(b => {
-          const widthPct = Math.min(100, Math.round((b.quantity / maxBidQty) * 100));
+        bidsWithCumul.forEach(b => {
+          const widthPct = Math.min(100, Math.round((b.cumul / maxBidCumul) * 100));
+          const cntTag = b.order_count > 1 ? `<span class="book-cnt">×${b.order_count}</span>` : "";
           const row = document.createElement("div");
           row.className = "book-row";
+          row.title = `Click to hit Bid: SELL ${b.quantity} @ ₹${b.price.toFixed(2)}`;
+          row.onclick = () => prefillFromBook("SELL", b.price, b.quantity);
           row.innerHTML = `
             <div class="depth-bar bid" style="width:${widthPct}%"></div>
-            <div class="book-val">${b.quantity}</div>
+            <div class="book-val book-cumul">${b.cumul.toLocaleString()}</div>
+            <div class="book-val qty-right">${b.quantity.toLocaleString()}${cntTag}</div>
             <div class="book-val price-bid qty-right">₹${b.price.toFixed(2)}</div>
           `;
           bidsDiv.appendChild(row);
         });
 
-        // Render Asks
+        let askCumul = 0;
+        const asksWithCumul = asks.map(a => {
+          askCumul += a.quantity;
+          return { ...a, cumul: askCumul };
+        });
+        const maxAskCumul = Math.max(askCumul, 1);
+
         const asksDiv = document.getElementById("asksContainer");
         asksDiv.innerHTML = "";
-        const maxAskQty = Math.max(...(book.asks.map(a => a.quantity)), 100);
-        book.asks.forEach(a => {
-          const widthPct = Math.min(100, Math.round((a.quantity / maxAskQty) * 100));
+        asksWithCumul.forEach(a => {
+          const widthPct = Math.min(100, Math.round((a.cumul / maxAskCumul) * 100));
+          const cntTag = a.order_count > 1 ? `<span class="book-cnt">×${a.order_count}</span>` : "";
           const row = document.createElement("div");
-          row.className = "book-row";
+          row.className = "book-row ask-row";
+          row.title = `Click to lift Ask: BUY ${a.quantity} @ ₹${a.price.toFixed(2)}`;
+          row.onclick = () => prefillFromBook("BUY", a.price, a.quantity);
           row.innerHTML = `
             <div class="depth-bar ask" style="width:${widthPct}%"></div>
             <div class="book-val price-ask">₹${a.price.toFixed(2)}</div>
-            <div class="book-val qty-right">${a.quantity}</div>
+            <div class="book-val qty-right">${a.quantity.toLocaleString()}${cntTag}</div>
+            <div class="book-val book-cumul qty-right">${a.cumul.toLocaleString()}</div>
           `;
           asksDiv.appendChild(row);
         });
@@ -1948,7 +2157,8 @@
 
     async function refreshOrders() {
       try {
-        const res = await fetch(`${API_BASE}/orders?limit=40`);
+        const user = document.getElementById("userSelector").value;
+        const res = await fetch(`${API_BASE}/orders?trader_id=${encodeURIComponent(user)}&limit=40`);
         if (!res.ok) return;
         const allOrders = await res.json();
 
@@ -1999,7 +2209,7 @@
 
           return `
             <tr>
-              <td style="font-size:0.75rem;" title="${o.order_id}">${shortId}</td>
+              <td style="font-size:0.75rem;" title="${o.order_id}"><span style="color:#38bdf8; font-weight:700;">${o.symbol}</span> · ${shortId}</td>
               <td style="color:${sideColor}; font-weight:700;">${o.side}</td>
               <td>${o.remaining_quantity} / ${o.quantity}</td>
               <td>${o.price ? `₹${o.price.toFixed(2)}` : "MKT"}</td>
@@ -2132,35 +2342,25 @@
 
     async function seedDemoLiquidity() {
       const base = (currentCompany && currentCompany.reference_price) ? currentCompany.reference_price : 500.0;
-      const p = (factor) => Math.round(base * factor * 100) / 100;
-
       showNotification(`Seeding realistic order book for ${currentSymbol} around ₹${base.toFixed(2)}...`, 'info');
-      
-      const seeds = [
-        { trader: "trader_alice", side: "BUY", qty: 100, price: p(0.995) },
-        { trader: "trader_alice", side: "BUY", qty: 150, price: p(0.997) },
-        { trader: "trader_alice", side: "BUY", qty: 200, price: p(0.999) },
-        { trader: "trader_bob", side: "SELL", qty: 120, price: p(1.001) },
-        { trader: "trader_bob", side: "SELL", qty: 180, price: p(1.003) },
-        { trader: "trader_bob", side: "SELL", qty: 250, price: p(1.005) },
-      ];
 
-      for (const s of seeds) {
-        await fetch(`${API_BASE}/orders`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            trader_id: s.trader,
-            symbol: currentSymbol,
-            side: s.side,
-            order_type: "LIMIT",
-            quantity: s.qty,
-            price: s.price
-          })
+      try {
+        const res = await fetch(`${API_BASE}/orderbook/${currentSymbol}/seed?levels=5&force=true`, {
+          method: "POST"
         });
+        if (!res.ok) {
+          const err = await res.json();
+          showNotification(`Liquidity seed failed: ${err.detail || 'Error'}`, 'error');
+          return;
+        }
+        const data = await res.json();
+        const bidStr = data.best_bid ? `₹${data.best_bid.toFixed(2)}` : "--";
+        const askStr = data.best_ask ? `₹${data.best_ask.toFixed(2)}` : "--";
+        showNotification(`Liquidity seeded for ${currentSymbol}! Best Bid: ${bidStr} | Best Ask: ${askStr}`, 'success');
+        await refreshAll();
+      } catch (e) {
+        showNotification(`Liquidity seed error: ${e.message}`, 'error');
       }
-      showNotification(`Liquidity seeded for ${currentSymbol}! Best Bid: ₹${p(0.999).toFixed(2)} | Best Ask: ₹${p(1.001).toFixed(2)}`, 'success');
-      await refreshAll();
     }
 
     async function refreshAll() {

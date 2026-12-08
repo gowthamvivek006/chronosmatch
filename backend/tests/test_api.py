@@ -163,3 +163,30 @@ class TestRestAPI:
         # 404 for unknown company
         notfound_res = client.get("/companies/UNKNOWNXYZ")
         assert notfound_res.status_code == 404
+
+    def test_seed_orderbook_liquidity_and_trader_filter(self):
+        # Seed liquidity for WIPRO
+        seed_res = client.post("/orderbook/WIPRO/seed?levels=5&force=true")
+        assert seed_res.status_code == 200
+        seed_data = seed_res.json()
+        assert seed_data["symbol"] == "WIPRO"
+        assert seed_data["status"] == "seeded"
+        assert seed_data["bids_placed"] == 5
+        assert seed_data["asks_placed"] == 5
+        assert seed_data["best_bid"] < seed_data["best_ask"]
+
+        # Fetch populated order book
+        book_res = client.get("/orderbook/WIPRO")
+        assert book_res.status_code == 200
+        book = book_res.json()
+        assert len(book["bids"]) >= 5
+        assert len(book["asks"]) >= 5
+        assert book["total_bid_volume"] > 0
+        assert book["total_ask_volume"] > 0
+
+        # Verify GET /orders supports trader_id filter
+        mm_orders = client.get("/orders?symbol=WIPRO&trader_id=market_maker_bid&limit=20")
+        assert mm_orders.status_code == 200
+        orders_list = mm_orders.json()
+        assert len(orders_list) >= 5
+        assert all(o["trader_id"] == "market_maker_bid" for o in orders_list)

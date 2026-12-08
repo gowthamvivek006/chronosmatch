@@ -25,6 +25,11 @@ class PortfolioService:
         self.get_or_create_account("trader_bob", initial_cash=1_000_000.0, initial_holdings=dict(default_shares))
         self.get_or_create_account("demo_trader", initial_cash=1_000_000.0, initial_holdings=dict(default_shares))
 
+        # Seed dedicated market maker accounts for liquidity generation
+        mm_shares = {sym: 50_000 for sym in settings.SUPPORTED_SYMBOLS}
+        self.get_or_create_account("market_maker_bid", initial_cash=100_000_000.0, initial_holdings=dict(mm_shares))
+        self.get_or_create_account("market_maker_ask", initial_cash=100_000_000.0, initial_holdings=dict(mm_shares))
+
     def get_or_create_account(
         self,
         account_id: str,

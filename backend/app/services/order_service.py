@@ -136,12 +136,21 @@ class OrderService:
                 raise OrderNotFoundError(order_id)
             return order
 
-    def get_orders(self, symbol: Optional[str] = None, limit: int = 50) -> List[Order]:
-        """List active and recent orders."""
+    def get_orders(
+        self,
+        symbol: Optional[str] = None,
+        trader_id: Optional[str] = None,
+        limit: int = 50,
+    ) -> List[Order]:
+        """List active and recent orders, optionally filtered by symbol or trader_id."""
         with self._lock:
             orders = list(self._orders_by_id.values())
             if symbol:
-                orders = [o for o in orders if o.symbol == symbol.upper().strip()]
+                sym_upper = symbol.upper().strip()
+                orders = [o for o in orders if o.symbol == sym_upper]
+            if trader_id:
+                tid = trader_id.strip()
+                orders = [o for o in orders if o.trader_id == tid]
             return list(reversed(orders[-limit:]))
 
     def get_order_book(self, symbol: str) -> dict:
@@ -170,6 +179,103 @@ class OrderService:
             for sym in settings.SUPPORTED_SYMBOLS
         }
         return self.portfolio.get_portfolio_summary(account_id, current_prices=current_prices)
+
+    def seed_liquidity(
+        self,
+        symbol: str,
+        levels: int = 5,
+        base_price: Optional[float] = None,
+        force: bool = False,
+    ) -> dict:
+        """Seed resting bid and ask orders around reference price to provide immediate Level 2 market depth."""
+        sym = symbol.upper().strip()
+        book = self.engine.get_or_create_book(sym)
+
+        # If not forcing, check if liquidity already exists
+        if not force and (book.get_best_bid() is not None or book.get_best_ask() is not None):
+            return {
+                "symbol": sym,
+                "status": "already_populated",
+                "best_bid": book.get_best_bid(),
+                "best_ask": book.get_best_ask(),
+                "spread": book.get_spread(),
+                "bids_count": len(book._bids),
+                "asks_count": len(book._asks),
+            }
+
+        from app.core.companies import get_reference_price
+        ref_price = base_price if (base_price and base_price > 0) else get_reference_price(sym)
+
+        # Ensure market maker accounts exist with abundant funds
+        self.portfolio.get_or_create_account(
+            "market_maker_bid",
+            initial_cash=100_000_000.0,
+            initial_holdings={sym: 50_000},
+        )
+        self.portfolio.get_or_create_account(
+            "market_maker_ask",
+            initial_cash=100_000_000.0,
+            initial_holdings={sym: 50_000},
+        )
+
+        bid_factors = [0.999, 0.9975, 0.996, 0.994, 0.992, 0.990, 0.987, 0.984][:levels]
+        ask_factors = [1.001, 1.0025, 1.004, 1.006, 1.008, 1.010, 1.013, 1.016][:levels]
+        tier_quantities = [50, 100, 150, 200, 250, 300, 400, 500][:levels]
+
+        bids_placed = 0
+        asks_placed = 0
+
+        # Place bids from market_maker_bid
+        for factor, qty in zip(bid_factors, tier_quantities):
+            px = round(ref_price * factor, 2)
+            if px <= 0:
+                continue
+            req = OrderCreate(
+                trader_id="market_maker_bid",
+                symbol=sym,
+                side=OrderSide.BUY,
+                order_type=OrderType.LIMIT,
+                quantity=qty,
+                price=px,
+            )
+            self.place_order(req)
+            bids_placed += 1
+
+        # Place asks from market_maker_ask
+        for factor, qty in zip(ask_factors, tier_quantities):
+            px = round(ref_price * factor, 2)
+            if px <= 0:
+                continue
+            req = OrderCreate(
+                trader_id="market_maker_ask",
+                symbol=sym,
+                side=OrderSide.SELL,
+                order_type=OrderType.LIMIT,
+                quantity=qty,
+                price=px,
+            )
+            self.place_order(req)
+            asks_placed += 1
+
+        best_bid = book.get_best_bid()
+        best_ask = book.get_best_ask()
+        spread = book.get_spread()
+
+        logger.info(
+            "Seeded liquidity for %s: %d bids, %d asks around INR %.2f (Spread: %s).",
+            sym, bids_placed, asks_placed, ref_price, str(spread)
+        )
+
+        return {
+            "symbol": sym,
+            "status": "seeded",
+            "bids_placed": bids_placed,
+            "asks_placed": asks_placed,
+            "best_bid": best_bid,
+            "best_ask": best_ask,
+            "spread": spread,
+            "reference_price": ref_price,
+        }
 
 
 # Global singleton instance for application lifespan
