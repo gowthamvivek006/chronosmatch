@@ -1,9 +1,7 @@
 """Order placement and cancellation API routes."""
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 from app.core.exceptions import ChronosMatchException, OrderNotFoundError
-from app.database.connection import get_db
 from app.schemas.order import OrderCancelResponse, OrderCreate, OrderResponse
 from app.services.order_service import trading_service
 
@@ -11,10 +9,10 @@ router = APIRouter(tags=["Orders"])
 
 
 @router.post("/orders", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
-def place_order(payload: OrderCreate, db: Session = Depends(get_db)):
+def place_order(payload: OrderCreate):
     """Place a new LIMIT or MARKET order into the matching engine."""
     try:
-        return trading_service.place_order(payload, db=db)
+        return trading_service.place_order(payload, db=None)
     except ChronosMatchException as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
     except Exception as e:
@@ -72,10 +70,10 @@ def get_order_by_id(order_id: str):
 
 
 @router.delete("/orders/{order_id}", response_model=OrderCancelResponse)
-def cancel_order(order_id: str, db: Session = Depends(get_db)):
+def cancel_order(order_id: str):
     """Cancel an active resting order."""
     try:
-        return trading_service.cancel_order(order_id, db=db)
+        return trading_service.cancel_order(order_id, db=None)
     except OrderNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
     except ChronosMatchException as e:
