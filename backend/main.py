@@ -14,17 +14,13 @@ from fastapi.staticfiles import StaticFiles
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import logger
-from app.database.connection import init_db
 from app.services.order_service import trading_service
-
-# Ensure SQLite schema is created immediately
-init_db()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application startup and shutdown events."""
-    logger.info("ChronosMatch startup: SQLite tables verified.")
+    logger.info("ChronosMatch startup: serverless demo mode; persistent database initialization skipped.")
     # Auto-seed initial resting liquidity for flagship tickers so order books are populated on launch
     flagship_symbols = ["INFY", "TCS", "RELIANCE", "HDFCBANK", "ICICIBANK", "TATAMOTORS"]
     for sym in flagship_symbols:
@@ -48,8 +44,8 @@ app = FastAPI(
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["https://chronosmatch-frontend-swart.vercel.app", "https://chronosmatch-frontend-28uu.vercel.app"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
