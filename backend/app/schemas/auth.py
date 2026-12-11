@@ -15,7 +15,6 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, description="At least 8 characters with uppercase, lowercase, number and special character")
     full_name: Optional[str] = Field(default="", description="Optional display name")
     account_id: Optional[str] = Field(default=None, description="Optional custom trader account id")
-    otp: str = Field(..., min_length=6, max_length=6, description="Six-digit email verification code")
 
 
 class AuthResponse(BaseModel):
