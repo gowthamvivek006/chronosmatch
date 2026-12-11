@@ -27,7 +27,7 @@ for _email, _password, _name, _account_id in [
 
 def _clean_email(email: str) -> str:
     cleaned = email.strip().lower()
-    if not re.fullmatch(r"[^@]+@[^@]+\\.[^@]+", cleaned):
+    if not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", cleaned):
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
     return cleaned
 
