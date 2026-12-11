@@ -1243,7 +1243,22 @@
 
         <div class="auth-field">
           <label>Password</label>
-          <input type="password" id="authPassword" value="alice123" placeholder="••••••••" required>
+          <input type="password" id="authPassword" value="alice123" placeholder="Create a strong password" minlength="8" autocomplete="new-password" required>
+          <small id="passwordRules" style="display:none;color:var(--text-muted);font-size:0.72rem;line-height:1.6;">Password must have 8+ characters, uppercase, lowercase, number and special character.</small>
+        </div>
+
+        <div class="auth-field" id="confirmPasswordField" style="display:none;">
+          <label>Confirm Password</label>
+          <input type="password" id="authConfirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
+        </div>
+
+        <div class="auth-field" id="otpField" style="display:none;">
+          <label>Email verification code (OTP)</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input type="text" id="authOtp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" style="flex:1;">
+            <button type="button" class="demo-chip" id="sendOtpBtn" onclick="sendRegistrationOtp()">Send OTP</button>
+          </div>
+          <small style="color:var(--text-muted);font-size:0.72rem;">The code is sent to your email and expires in 5 minutes.</small>
         </div>
 
         <button type="submit" class="auth-btn-submit" id="btnAuthSubmit">ACCESS TRADING TERMINAL</button>
@@ -1680,8 +1695,17 @@
       document.getElementById("tabSignIn").classList.toggle("active", mode === 'signin');
       document.getElementById("tabRegister").classList.toggle("active", mode === 'register');
       document.getElementById("nameField").style.display = (mode === 'register') ? 'flex' : 'none';
-      document.getElementById("btnAuthSubmit").innerText = (mode === 'register') ? 'CREATE ACCOUNT' : 'ACCESS TRADING TERMINAL';
+      document.getElementById("confirmPasswordField").style.display = (mode === 'register') ? 'flex' : 'none';
+      document.getElementById("otpField").style.display = (mode === 'register') ? 'flex' : 'none';
+      document.getElementById("passwordRules").style.display = (mode === 'register') ? 'block' : 'none';
+      document.getElementById("authPassword").value = mode === 'signin' ? 'alice123' : '';
+      document.getElementById("authConfirmPassword").required = mode === 'register';
+      document.getElementById("authOtp").required = mode === 'register';
+      document.getElementById("authEmail").value = mode === 'signin' ? 'alice@chronosmatch.com' : '';
       document.getElementById("authError").style.display = 'none';
+      document.getElementById("btnAuthSubmit").innerText = (mode === 'register') ? 'VERIFY & CREATE ACCOUNT' : 'ACCESS TRADING TERMINAL';
+      document.getElementById("sendOtpBtn").disabled = false;
+      document.getElementById("sendOtpBtn").innerText = 'Send OTP';
     }
 
     function quickFill(email, pwd) {
@@ -1690,47 +1714,110 @@
       document.getElementById("authPassword").value = pwd;
     }
 
+    function passwordMeetsRules(password) {
+      return password.length >= 8 &&
+        /[A-Z]/.test(password) &&
+        /[a-z]/.test(password) &&
+        /[0-9]/.test(password) &&
+        /[^A-Za-z0-9]/.test(password);
+    }
+
+    async function sendRegistrationOtp() {
+      const email = document.getElementById("authEmail").value.trim();
+      const errBox = document.getElementById("authError");
+      errBox.style.display = 'none';
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        errBox.innerText = 'Enter a valid email address before requesting an OTP.';
+        errBox.style.display = 'block';
+        return;
+      }
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+      try {
+        const res = await fetch(`${API_BASE}/auth/send-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Unable to send OTP.');
+        errBox.style.display = 'block';
+        errBox.style.background = 'rgba(16,185,129,.12)';
+        errBox.style.borderColor = 'rgba(16,185,129,.4)';
+        errBox.style.color = '#6ee7b7';
+        errBox.innerText = data.message || 'OTP sent. Check your inbox.';
+        btn.innerText = 'OTP Sent';
+      } catch (err) {
+        errBox.style.display = 'block';
+        errBox.innerText = err.message;
+        btn.disabled = false;
+        btn.innerText = 'Send OTP';
+      }
+    }
+
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const errBox = document.getElementById("authError");
       errBox.style.display = 'none';
+      errBox.style.background = '';
+      errBox.style.borderColor = '';
+      errBox.style.color = '';
 
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const fullName = document.getElementById("authName").value.trim();
 
+      if (currentAuthMode === 'register') {
+        const confirmPassword = document.getElementById("authConfirmPassword").value;
+        const otp = document.getElementById("authOtp").value.trim();
+        if (fullName.length < 2) {
+          errBox.innerText = 'Full name must contain at least 2 characters.';
+        } else if (!passwordMeetsRules(password)) {
+          errBox.innerText = 'Password needs 8+ characters, uppercase, lowercase, a number and a special character.';
+        } else if (password !== confirmPassword) {
+          errBox.innerText = 'Passwords do not match.';
+        } else if (!/^\\d{6}$/.test(otp)) {
+          errBox.innerText = 'Enter the 6-digit OTP sent to your email.';
+        }
+        if (errBox.innerText) {
+          errBox.style.display = 'block';
+          return;
+        }
+      }
+
       const endpoint = currentAuthMode === 'signin' ? `${API_BASE}/auth/login` : `${API_BASE}/auth/register`;
       const body = currentAuthMode === 'signin'
         ? { email, password }
-        : { email, password, full_name: fullName };
+        : { email, password, full_name: fullName, otp: document.getElementById("authOtp").value.trim() };
 
+      const submitBtn = document.getElementById("btnAuthSubmit");
+      submitBtn.disabled = true;
+      submitBtn.innerText = currentAuthMode === 'register' ? 'VERIFYING...' : 'SIGNING IN...';
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
-
         const data = await res.json();
         if (!res.ok) {
-          errBox.innerText = data.detail || 'Authentication failed. Please verify credentials.';
+          errBox.innerText = data.detail || 'Authentication failed. Please verify your details.';
           errBox.style.display = 'block';
           return;
         }
-
-        // Save session
         localStorage.setItem("chronos_user", JSON.stringify({
-          email: data.email,
-          account_id: data.account_id,
-          full_name: data.full_name,
-          token: data.access_token
+          email: data.email, account_id: data.account_id,
+          full_name: data.full_name, token: data.access_token
         }));
-
         applyUserSession(data);
         showNotification(`Welcome, ${data.full_name || data.email}! Logged in as ${data.account_id}.`, 'success');
       } catch (err) {
         errBox.innerText = `Network error: ${err.message}`;
         errBox.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = currentAuthMode === 'register' ? 'VERIFY & CREATE ACCOUNT' : 'ACCESS TRADING TERMINAL';
       }
     }
 
